@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>英単語4択</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --text:#1d2433; --sub:#6b7385; --main:#3b5bdb; --ok:#2b8a3e; --ng:#c92a2a; --line:#e3e6ee; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--text); }
+  header { background:var(--main); color:#fff; padding:12px 16px; display:flex; align-items:center; gap:8px; }
+  header { flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; flex:1; cursor:pointer; white-space:nowrap; }
+  nav { display:flex; gap:4px; flex-wrap:wrap; }
+  nav button { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:8px; padding:6px 10px; font-size:13px; cursor:pointer; }
+  main { max-width:560px; margin:0 auto; padding:16px; }
+  .card { background:var(--card); border-radius:14px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,.06); margin-bottom:14px; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat { background:var(--bg); border-radius:10px; padding:10px; text-align:center; }
+  .stat b { display:block; font-size:26px; }
+  .stat span { font-size:12px; color:var(--sub); }
+  .btn { display:block; width:100%; border:0; border-radius:12px; padding:14px; font-size:17px; font-weight:bold; background:var(--main); color:#fff; cursor:pointer; }
+  .btn.sub { background:#e7ebf8; color:var(--main); }
+  .btn.small { display:inline-block; width:auto; padding:6px 12px; font-size:13px; }
+  .btn + .btn { margin-top:10px; }
+  .prompt-label { font-size:13px; color:var(--sub); }
+  .prompt { font-size:34px; font-weight:bold; text-align:center; margin:18px 0 6px; word-break:break-word; }
+  .prompt.ja { font-size:26px; }
+  .meta { text-align:center; font-size:12px; color:var(--sub); margin-bottom:12px; }
+  .choices { display:grid; gap:10px; }
+  .choice { border:2px solid var(--line); background:#fff; border-radius:12px; padding:14px; font-size:18px; text-align:left; cursor:pointer; color:var(--text); }
+  .choice:hover:not(:disabled) { border-color:var(--main); }
+  .choice.correct { border-color:var(--ok); background:#ebfbee; }
+  .choice.wrong { border-color:var(--ng); background:#fff5f5; }
+  .choice:disabled { cursor:default; }
+  .feedback { margin-top:14px; padding:12px; border-radius:10px; font-size:15px; }
+  .feedback.ok { background:#ebfbee; color:var(--ok); }
+  .feedback.ng { background:#fff5f5; color:var(--ng); }
+  .example { margin-top:12px; padding:14px; border-radius:10px; background:#f1f3fd; }
+  .example .ex-label { font-size:12px; color:var(--sub); margin-bottom:6px; }
+  .example .ex-ja { font-size:17px; line-height:1.6; }
+  .example .ex-en { font-size:18px; line-height:1.6; margin-top:10px; padding-top:10px; border-top:1px dashed #c5cbe3; }
+  .example .ex-en mark { background:#ffe8a3; padding:0 2px; border-radius:3px; }
+  .dots { letter-spacing:4px; font-size:16px; }
+  .speak { background:none; border:0; font-size:20px; cursor:pointer; vertical-align:middle; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { padding:8px 4px; border-bottom:1px solid var(--line); text-align:left; }
+  th { font-size:12px; color:var(--sub); font-weight:normal; }
+  input[type=search], input[type=number] { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font-size:15px; margin-bottom:10px; }
+  input[type=number] { width:90px; }
+  label { display:block; margin:6px 0; }
+  .note { font-size:12px; color:var(--sub); line-height:1.6; }
+  .progress { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin-bottom:12px; }
+  .progress div { height:100%; background:var(--main); }
+  h2 { font-size:17px; margin:0 0 12px; }
+
+  .confirm-overlay { position:fixed; inset:0; z-index:90; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:20px; }
+  /* ご褒美演出 */
+  .praise-overlay { position:fixed; inset:0; z-index:100; background:radial-gradient(circle at 50% 35%, #4b2a7a, #160d2b 75%); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; overflow:hidden; animation:fadeIn .5s; }
+  @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+  .praise-title { color:#ffe680; font-weight:bold; font-size:20px; letter-spacing:2px; text-shadow:0 0 12px #ffb3d9; margin-bottom:4px; animation:pulse 1.6s infinite; }
+  @keyframes pulse { 50% { transform:scale(1.08); } }
+  .praise-svg { width:min(62vw, 250px); filter:drop-shadow(0 0 18px rgba(255,200,240,.6)); animation:floaty 3s ease-in-out infinite; }
+  @keyframes floaty { 50% { transform:translateY(-8px); } }
+  .praise-name { color:#e9d8ff; font-size:13px; margin-top:4px; }
+  .praise-bubble { background:#fff; color:#3a2357; border-radius:18px; padding:16px 18px; max-width:460px; width:100%; font-size:17px; line-height:1.8; margin-top:12px; box-shadow:0 0 0 3px #ffb3d9, 0 0 30px #ff8fc8; min-height:5.4em; position:relative; z-index:2; }
+  .praise-close { margin-top:16px; max-width:460px; background:linear-gradient(90deg,#ff7eb3,#a77bff); position:relative; z-index:2; }
+  .petal { position:absolute; top:-40px; font-size:22px; pointer-events:none; animation:fall linear infinite; z-index:1; }
+  @keyframes fall { to { transform:translateY(115vh) rotate(540deg); } }
+  .reward-bar { height:10px; background:#f2e6ff; border-radius:5px; overflow:hidden; margin:8px 0 10px; }
+  .reward-bar div { height:100%; background:linear-gradient(90deg,#ff7eb3,#a77bff); }
+  .gallery-item { padding:12px 0; border-bottom:1px solid var(--line); cursor:pointer; }
+  .gallery-item b { color:#a1408a; }
+</style>
+</head>
+<body>
+<header>
+  <h1 onclick="show('home')">📘 英単語4択</h1>
+  <nav>
+    <button onclick="show('learning')">学習中</button>
+    <button onclick="show('missed')">間違えた単語</button>
+    <button onclick="show('mastered')">記憶ずみ単語</button>
+    <button onclick="show('settings')">設定</button>
+  </nav>
+</header>
+<main id="app"></main>
+
+<script>
+// 単語データ（対象: 英検2級合格者で準1級を目指す学生）
+// 形式: 「英語|日本語|品詞|英語の例文|例文の日本語訳」 / 「#級」で級の区切り（級の並び順＝新出の順）
+// 品詞: n=名詞 v=動詞 a=形容詞 adv=副詞（4択の誤答肢は同じ品詞から選びます）
+// 例文中の [ ] は見出し語（活用形）で、画面では強調表示されます
+window.WORD_DATA = `
+#2級
+agriculture|農業|n|Many people in this region work in [agriculture].|この地域では多くの人が農業に従事している。
+atmosphere|雰囲気|n|The restaurant has a relaxed [atmosphere].|そのレストランはくつろいだ雰囲気だ。
+benefit|利益|n|Regular exercise has many health [benefits].|定期的な運動には健康上の利点が多い。
+budget|予算|n|We have to stay within our [budget].|私たちは予算内に収めなければならない。
+consequence|（悪い）帰結|n|He had to face the [consequences] of his decision.|彼は自分の決断の結果に向き合わなければならなかった。
+crisis|危機|n|The country is facing an economic [crisis].|その国は経済危機に直面している。
+debate|討論|n|The students held a [debate] on school uniforms.|生徒たちは制服について討論を行った。
+evidence|証拠|n|There is no [evidence] that he stole the money.|彼がお金を盗んだという証拠はない。
+facility|施設|n|The hotel has excellent sports [facilities].|そのホテルにはすばらしいスポーツ施設がある。
+generation|世代|n|This song is loved by the younger [generation].|この歌は若い世代に愛されている。
+impact|衝撃|n|The [impact] of the crash broke the window.|衝突の衝撃で窓が割れた。
+investment|投資|n|Education is a good [investment] for the future.|教育は将来へのよい投資だ。
+majority|大多数|n|The [majority] of students agreed with the plan.|大多数の生徒がその計画に賛成した。
+policy|政策|n|The government changed its energy [policy].|政府はエネルギー政策を変更した。
+priority|優先事項|n|Safety is our top [priority].|安全が私たちの最優先事項だ。
+resource|資源|n|Japan has few natural [resources].|日本には天然資源がほとんどない。
+species|（生物の）種|n|Many [species] of birds live on this island.|この島には多くの種類の鳥が生息している。
+symptom|症状|n|A high fever is a common [symptom] of the flu.|高熱はインフルエンザによくある症状だ。
+appetite|食欲|n|I have lost my [appetite] because of the heat.|暑さのせいで食欲がなくなった。
+candidate|候補者|n|Three [candidates] are running for mayor.|3人の候補者が市長選に立候補している。
+colleague|同僚|n|I went to lunch with my [colleagues].|同僚と昼食に出かけた。
+conflict|対立|n|There is a [conflict] between the two groups.|その2つのグループの間には対立がある。
+contract|契約|n|She signed a two-year [contract] with the company.|彼女はその会社と2年間の契約を結んだ。
+democracy|民主主義|n|Free elections are essential to [democracy].|自由な選挙は民主主義に不可欠だ。
+emission|排出|n|We must reduce carbon dioxide [emissions].|私たちは二酸化炭素の排出を減らさなければならない。
+expense|費用|n|The company paid for my travel [expenses].|会社が私の旅費を払ってくれた。
+flavor|風味|n|This ice cream comes in ten [flavors].|このアイスクリームには10種類の味がある。
+fuel|燃料|n|The car ran out of [fuel] on the highway.|その車は高速道路で燃料切れになった。
+harvest|収穫|n|The farmers had a good rice [harvest] this year.|今年、農家は米が豊作だった。
+institution|機関|n|Universities are important educational [institutions].|大学は重要な教育機関だ。
+insurance|保険|n|Do you have travel [insurance]?|旅行保険に入っていますか。
+obstacle|障害物|n|The runners had to jump over several [obstacles].|走者はいくつかの障害物を飛び越えなければならなかった。
+proportion|割合|n|A large [proportion] of the population is elderly.|人口の大きな割合を高齢者が占めている。
+revenue|収入|n|The city's tax [revenue] increased last year.|昨年、市の税収が増えた。
+strategy|戦略|n|The team needs a new [strategy] to win.|チームが勝つには新しい戦略が必要だ。
+substance|物質|n|This factory uses dangerous chemical [substances].|この工場は危険な化学物質を使っている。
+tendency|傾向|n|He has a [tendency] to talk too much.|彼は話しすぎる傾向がある。
+territory|領土|n|The island is part of Japanese [territory].|その島は日本の領土の一部だ。
+theory|理論|n|Einstein developed the [theory] of relativity.|アインシュタインは相対性理論を生み出した。
+threat|脅威|n|Climate change is a serious [threat] to our planet.|気候変動は地球にとって深刻な脅威だ。
+vehicle|乗り物|n|No [vehicles] are allowed in this park.|この公園には車両の乗り入れが禁止されている。
+welfare|福祉|n|The city spends a lot on social [welfare].|その市は社会福祉に多くを費やしている。
+wildlife|野生生物|n|The forest is home to a lot of [wildlife].|その森には多くの野生生物が住んでいる。
+abandon|見捨てる|v|The kitten had been [abandoned] by its owner.|その子猫は飼い主に捨てられていた。
+acquire|習得する|v|Children [acquire] languages quickly.|子どもは言語をすばやく習得する。
+adapt|適応する|v|It took him a while to [adapt] to life in Tokyo.|彼が東京の生活に慣れるまでしばらくかかった。
+analyze|分析する|v|Scientists [analyzed] the data carefully.|科学者たちはデータを注意深く分析した。
+approve|承認する|v|The board [approved] the new budget.|役員会は新しい予算を承認した。
+assume|仮定する|v|Let's [assume] that the price stays the same.|価格が変わらないと仮定しよう。
+attract|引きつける|v|The festival [attracts] thousands of tourists.|その祭りは何千人もの観光客を引きつける。
+claim|主張する|v|He [claims] that he saw a UFO.|彼はUFOを見たと主張している。
+conclude|結論を下す|v|The report [concluded] that the plan was too costly.|報告書はその計画は費用がかかりすぎると結論づけた。
+contribute|貢献する|v|She [contributed] greatly to the project's success.|彼女はプロジェクトの成功に大きく貢献した。
+convince|納得させる|v|I [convinced] my parents to let me study abroad.|私は両親を説得して留学を認めてもらった。
+decline|衰退する|v|The town's population has [declined] sharply.|その町の人口は急激に減少した。
+determine|決定する|v|The weather will [determine] whether we go.|行くかどうかは天気次第だ。
+eliminate|取り除く|v|We need to [eliminate] waste in the office.|職場の無駄をなくす必要がある。
+emphasize|強調する|v|The teacher [emphasized] the importance of reading.|先生は読書の大切さを強調した。
+estimate|見積もる|v|Experts [estimate] the cost at one million dollars.|専門家は費用を100万ドルと見積もっている。
+evaluate|評価する|v|Teachers [evaluate] students in many ways.|教師はさまざまな方法で生徒を評価する。
+expand|拡大する|v|The company plans to [expand] into Asia.|その会社はアジアへの進出を計画している。
+ignore|無視する|v|She [ignored] my advice and went out.|彼女は私の忠告を無視して出かけた。
+indicate|示す|v|The survey [indicates] that most people are satisfied.|調査はほとんどの人が満足していることを示している。
+maintain|維持する|v|It is hard to [maintain] a healthy weight.|健康的な体重を維持するのは難しい。
+obtain|得る|v|You must [obtain] permission to use this room.|この部屋を使うには許可を得なければならない。
+occupy|占める|v|Forests [occupy] two-thirds of Japan's land.|森林は日本の国土の3分の2を占めている。
+participate|参加する|v|Over 100 students [participated] in the event.|100人以上の生徒がそのイベントに参加した。
+pursue|追求する|v|She moved to Paris to [pursue] a career in art.|彼女は芸術の道を追求するためパリに移った。
+reject|拒否する|v|The company [rejected] his proposal.|会社は彼の提案を却下した。
+restore|回復させる|v|The old castle was [restored] last year.|その古い城は昨年修復された。
+reveal|明らかにする|v|The study [revealed] some surprising facts.|その研究はいくつかの驚くべき事実を明らかにした。
+transform|変形させる|v|The internet has [transformed] the way we live.|インターネットは私たちの生活様式を一変させた。
+consume|消費する|v|This old car [consumes] a lot of gas.|この古い車はガソリンをたくさん消費する。
+accompany|同行する|v|Children must be [accompanied] by an adult.|子どもは大人の同伴が必要だ。
+appreciate|感謝する|v|I really [appreciate] your help.|手伝ってくれて本当に感謝しています。
+assess|査定する|v|The insurance company [assessed] the damage to the car.|保険会社が車の損害を査定した。
+conduct|実施する|v|The team [conducted] a survey of 500 students.|チームは500人の学生を対象に調査を実施した。
+confirm|確認する|v|Please [confirm] your reservation by email.|予約をメールで確認してください。
+deserve|値する|v|You worked hard, so you [deserve] a rest.|よく頑張ったのだから、休んで当然だ。
+distribute|配布する|v|Volunteers [distributed] food to the victims.|ボランティアが被災者に食料を配った。
+enhance|高める|v|Good lighting can [enhance] the beauty of a room.|よい照明は部屋の美しさを高めることができる。
+ensure|確実にする|v|Please [ensure] that all doors are locked.|すべてのドアに鍵がかかっていることを確認してください。
+extend|延長する|v|The library [extended] its opening hours.|図書館は開館時間を延長した。
+imply|暗に意味する|v|His silence [implied] that he agreed.|彼の沈黙は同意していることをほのめかしていた。
+interpret|解釈する|v|People [interpret] the poem in different ways.|人によってその詩の解釈は異なる。
+investigate|調査する|v|The police are [investigating] the accident.|警察がその事故を調査している。
+observe|観察する|v|We [observed] the birds through binoculars.|私たちは双眼鏡で鳥を観察した。
+persuade|説得する|v|I [persuaded] him to see a doctor.|私は彼を説得して医者に診てもらうようにさせた。
+prohibit|禁止する|v|Smoking is [prohibited] in this building.|この建物内での喫煙は禁止されている。
+regulate|規制する|v|The government [regulates] the use of drones.|政府はドローンの使用を規制している。
+release|解放する|v|The hostages were [released] yesterday.|人質は昨日解放された。
+resist|抵抗する|v|I couldn't [resist] eating another piece of cake.|もう一切れケーキを食べずにはいられなかった。
+substitute|代用する|v|You can [substitute] honey for sugar.|砂糖の代わりにはちみつを使うことができる。
+accurate|正確な|a|The weather forecast was [accurate].|天気予報は正確だった。
+ancient|古代の|a|We visited the ruins of an [ancient] city.|私たちは古代都市の遺跡を訪れた。
+appropriate|適切な|a|Jeans are not [appropriate] for a job interview.|ジーンズは就職の面接にふさわしくない。
+efficient|効率的な|a|This new heater is very energy-[efficient].|この新しいヒーターはとてもエネルギー効率がよい。
+enormous|巨大な|a|An [enormous] whale appeared near the boat.|巨大なクジラが船の近くに現れた。
+essential|不可欠な|a|Water is [essential] for all living things.|水はすべての生き物に不可欠だ。
+flexible|柔軟な|a|My company has [flexible] working hours.|私の会社は勤務時間が柔軟だ。
+obvious|明らかな|a|It was [obvious] that she was tired.|彼女が疲れているのは明らかだった。
+rapid|急速な|a|The city has seen [rapid] growth.|その都市は急速な成長を遂げた。
+typical|典型的な|a|This is a [typical] Japanese breakfast.|これは典型的な日本の朝食だ。
+absolute|絶対的な|a|I have [absolute] trust in her.|私は彼女を全面的に信頼している。
+considerable|かなりの|a|The project took a [considerable] amount of time.|そのプロジェクトにはかなりの時間がかかった。
+domestic|国内の|a|[Domestic] flights leave from Terminal 1.|国内線は第1ターミナルから出発する。
+fragile|壊れやすい|a|Be careful, these glasses are [fragile].|気をつけて、このグラスは割れやすいから。
+generous|気前のよい|a|He is always [generous] with his time.|彼はいつも惜しまず時間を割いてくれる。
+moderate|適度な|a|[Moderate] exercise is good for your health.|適度な運動は健康によい。
+rational|合理的な|a|Let's try to make a [rational] decision.|合理的な判断をするようにしよう。
+rural|田舎の|a|She grew up in a [rural] area.|彼女は田舎で育った。
+urban|都会の|a|More people are moving to [urban] areas.|ますます多くの人が都市部へ移り住んでいる。
+sufficient|十分な|a|We don't have [sufficient] time to finish.|終えるのに十分な時間がない。
+eventually|最終的に|adv|He [eventually] found a job he liked.|彼は最終的に気に入った仕事を見つけた。
+nevertheless|それにもかかわらず|adv|It was raining. [Nevertheless], we went hiking.|雨が降っていた。それでも私たちはハイキングに行った。
+approximately|およそ|adv|The flight takes [approximately] two hours.|そのフライトはおよそ2時間かかる。
+frequently|頻繁に|adv|He [frequently] visits his grandmother.|彼は頻繁に祖母を訪ねる。
+gradually|徐々に|adv|The weather is [gradually] getting warmer.|天気は徐々に暖かくなっている。
+merely|単に|adv|It was [merely] a joke.|それは単なる冗談だった。
+ancestor|祖先|n|Our [ancestors] came from this village.|私たちの祖先はこの村の出身だ。
+anxiety|不安感|n|She felt [anxiety] before the exam.|彼女は試験の前に不安を感じた。
+appointment|（面会の）約束|n|I have a dentist [appointment] at three.|3時に歯医者の予約がある。
+architecture|建築|n|He studied [architecture] in Italy.|彼はイタリアで建築を学んだ。
+authority|権威|n|She is an [authority] on Japanese history.|彼女は日本史の権威だ。
+behavior|行動|n|The teacher praised the student's good [behavior].|先生はその生徒の行いのよさをほめた。
+biography|伝記|n|I'm reading a [biography] of Steve Jobs.|私はスティーブ・ジョブズの伝記を読んでいる。
+capacity|収容能力|n|The stadium has a [capacity] of 50,000.|そのスタジアムの収容人数は5万人だ。
+celebrity|有名人|n|Many [celebrities] attended the party.|多くの有名人がそのパーティーに出席した。
+circumstance|事情|n|Under these [circumstances], we must cancel the trip.|このような事情なので、旅行は中止しなければならない。
+commerce|商業|n|The city grew as a center of [commerce].|その都市は商業の中心地として発展した。
+competition|競争|n|There is fierce [competition] between the two companies.|その2社の間には激しい競争がある。
+concept|概念|n|The [concept] of time is hard to explain.|時間という概念を説明するのは難しい。
+confidence|自信|n|Winning the game gave him [confidence].|試合に勝って彼は自信がついた。
+consumer|消費者|n|[Consumers] are buying more online.|消費者はますますオンラインで買い物をしている。
+currency|通貨|n|The euro is the [currency] of many European countries.|ユーロは多くのヨーロッパ諸国の通貨だ。
+decade|10年間|n|Prices have doubled over the past [decade].|この10年で物価は2倍になった。
+definition|定義|n|Look up the [definition] of this word.|この単語の定義を調べなさい。
+destination|目的地|n|Kyoto is a popular tourist [destination].|京都は人気の観光地だ。
+device|装置|n|Smartphones are useful [devices].|スマートフォンは便利な機器だ。
+disaster|災害|n|The earthquake was a terrible [disaster].|その地震はひどい災害だった。
+diversity|多様性|n|The city is famous for its cultural [diversity].|その都市は文化の多様性で有名だ。
+document|書類|n|Please sign these [documents].|これらの書類に署名してください。
+element|要素|n|Trust is an important [element] of friendship.|信頼は友情の重要な要素だ。
+emergency|緊急事態|n|Call 119 in an [emergency].|緊急時には119番に電話しなさい。
+employee|従業員|n|The company has 300 [employees].|その会社には従業員が300人いる。
+extinction|絶滅|n|The tiger is in danger of [extinction].|トラは絶滅の危機にある。
+factor|要因|n|Price is an important [factor] when buying a car.|車を買うとき、価格は重要な要因だ。
+fault|（過失の）責任|n|It's not your [fault].|それはあなたのせいではない。
+feature|特徴|n|The phone has many new [features].|その電話には新しい機能がたくさんある。
+finance|財政|n|She works in the [finance] department.|彼女は財務部で働いている。
+fossil|化石|n|They found a dinosaur [fossil] in the desert.|彼らは砂漠で恐竜の化石を発見した。
+function|機能|n|What is the [function] of this button?|このボタンの機能は何ですか。
+habitat|生息地|n|Pandas are losing their natural [habitat].|パンダは自然の生息地を失いつつある。
+immigrant|移民|n|Many [immigrants] came to America in the 1900s.|1900年代に多くの移民がアメリカへ渡った。
+income|所得|n|Their family [income] is quite high.|彼らの世帯所得はかなり高い。
+industry|産業|n|The car [industry] is important to Japan.|自動車産業は日本にとって重要だ。
+instinct|本能|n|Birds build nests by [instinct].|鳥は本能で巣を作る。
+instrument|器具|n|The doctor sterilized her [instruments].|医師は器具を消毒した。
+interaction|交流|n|The program encourages [interaction] between students.|そのプログラムは学生同士の交流を促している。
+laboratory|実験室|n|The scientists work in a [laboratory].|科学者たちは研究室で働いている。
+landscape|風景|n|The mountain [landscape] was beautiful.|山の風景は美しかった。
+layer|層|n|The ozone [layer] protects the earth.|オゾン層は地球を守っている。
+literature|文学|n|She majored in English [literature].|彼女は英文学を専攻した。
+luxury|贅沢|n|They live in [luxury].|彼らは贅沢な暮らしをしている。
+mammal|哺乳類|n|Whales are [mammals], not fish.|クジラは魚ではなく哺乳類だ。
+material|材料|n|This bag is made of natural [materials].|このかばんは天然素材でできている。
+minister|大臣|n|The prime [minister] gave a speech.|首相が演説をした。
+mission|使命|n|Their [mission] is to help children in need.|彼らの使命は困っている子どもたちを助けることだ。
+nutrition|栄養|n|Good [nutrition] is important for growing children.|成長期の子どもにはよい栄養が大切だ。
+occupation|職業|n|Please write your name and [occupation].|名前と職業を書いてください。
+organ|臓器|n|The heart is a vital [organ].|心臓は生命維持に必要な臓器だ。
+origin|起源|n|The [origin] of the word is unknown.|その単語の語源はわかっていない。
+outline|概要|n|He gave us an [outline] of the plan.|彼は私たちに計画の概要を説明した。
+phenomenon|現象|n|A rainbow is a natural [phenomenon].|虹は自然現象だ。
+philosophy|哲学|n|He is interested in Greek [philosophy].|彼はギリシャ哲学に興味がある。
+poverty|貧困|n|Many children still live in [poverty].|今も多くの子どもが貧困の中で暮らしている。
+profit|利潤|n|The shop made a small [profit] this month.|その店は今月わずかな利益を上げた。
+property|財産|n|This land is private [property].|この土地は私有財産だ。
+region|地域|n|This [region] is famous for its wine.|この地域はワインで有名だ。
+religion|宗教|n|People of many [religions] live in this city.|この都市にはさまざまな宗教の人が暮らしている。
+reward|報酬|n|He received a [reward] for finding the dog.|彼はその犬を見つけた謝礼を受け取った。
+satellite|衛星|n|The [satellite] sends pictures of the earth.|その衛星は地球の画像を送ってくる。
+statistics|統計|n|[Statistics] show that crime is decreasing.|統計によると犯罪は減っている。
+structure|構造|n|The [structure] of the building is very strong.|その建物の構造はとても頑丈だ。
+suburb|郊外|n|They live in a quiet [suburb] of Osaka.|彼らは大阪の静かな郊外に住んでいる。
+surface|表面|n|The [surface] of the lake was frozen.|湖の表面は凍っていた。
+survey|調査|n|The [survey] showed that most people use smartphones.|その調査ではほとんどの人がスマートフォンを使っていることがわかった。
+task|作業|n|Cleaning the house is a boring [task].|家の掃除は退屈な作業だ。
+tissue|（生物の）組織|n|The drug can damage brain [tissue].|その薬は脳の組織を傷つける可能性がある。
+transportation|輸送|n|Public [transportation] is convenient in Tokyo.|東京は公共交通機関が便利だ。
+victim|犠牲者|n|They sent money to help the flood [victims].|彼らは洪水の被災者を支援するためにお金を送った。
+absorb|吸収する|v|Plants [absorb] water through their roots.|植物は根から水を吸収する。
+accomplish|成し遂げる|v|She [accomplished] her goal of running a marathon.|彼女はマラソンを走るという目標を成し遂げた。
+adjust|調整する|v|You can [adjust] the height of this chair.|このいすの高さは調整できる。
+admire|感嘆する|v|I [admire] her courage.|私は彼女の勇気に感心している。
+arrest|逮捕する|v|The police [arrested] the thief.|警察は泥棒を逮捕した。
+attach|取り付ける|v|Please [attach] a photo to your application.|申込書に写真を貼ってください。
+bother|悩ませる|v|Sorry to [bother] you, but can I ask a question?|お邪魔してすみませんが、質問してもいいですか。
+calculate|計算する|v|He [calculated] the total cost.|彼は総費用を計算した。
+cease|終わる|v|The rain [ceased] at noon.|雨は正午にやんだ。
+combine|組み合わせる|v|This dish [combines] Japanese and French cooking.|この料理は和食とフランス料理を組み合わせている。
+concentrate|集中する|v|I can't [concentrate] with all this noise.|こんなにうるさくては集中できない。
+criticize|批判する|v|The plan was [criticized] by many people.|その計画は多くの人に批判された。
+define|定義する|v|It is difficult to [define] happiness.|幸福を定義するのは難しい。
+demonstrate|実演する|v|The staff [demonstrated] how to use the machine.|スタッフがその機械の使い方を実演した。
+deny|否定する|v|He [denied] breaking the window.|彼は窓を割ったことを否定した。
+display|展示する|v|The museum [displays] old Japanese swords.|その博物館は古い日本刀を展示している。
+disturb|邪魔する|v|Please do not [disturb] me while I'm working.|仕事中は邪魔しないでください。
+emerge|現れる|v|The sun [emerged] from behind the clouds.|太陽が雲の陰から現れた。
+enable|可能にする|v|The scholarship [enabled] her to study abroad.|奨学金のおかげで彼女は留学できた。
+explore|探検する|v|We spent the day [exploring] the old town.|私たちは旧市街を探索して一日を過ごした。
+export|輸出する|v|Japan [exports] cars to many countries.|日本は多くの国に車を輸出している。
+import|輸入する|v|Japan [imports] most of its oil.|日本は石油の大部分を輸入している。
+guarantee|保証する|v|We [guarantee] delivery within three days.|3日以内の配達を保証します。
+illustrate|例証する|v|He used a story to [illustrate] his point.|彼は話を使って自分の主張を説明した。
+inform|知らせる|v|Please [inform] us of any changes.|変更があればお知らせください。
+inspire|鼓舞する|v|Her speech [inspired] many young people.|彼女のスピーチは多くの若者を奮い立たせた。
+install|設置する|v|We [installed] solar panels on the roof.|私たちは屋根に太陽光パネルを設置した。
+involve|関わらせる|v|Many students were [involved] in the project.|多くの生徒がそのプロジェクトに関わった。
+isolate|孤立させる|v|The village was [isolated] by heavy snow.|その村は大雪で孤立した。
+limit|制限する|v|Each person is [limited] to two tickets.|チケットは1人2枚までに制限されている。
+locate|（場所を）見つける|v|I couldn't [locate] the hotel on the map.|地図でそのホテルを見つけられなかった。
+manufacture|製造する|v|This factory [manufactures] car parts.|この工場は自動車部品を製造している。
+modify|変更する|v|We [modified] the design slightly.|私たちはデザインを少し変更した。
+operate|運営する|v|The company [operates] 20 hotels.|その会社は20のホテルを運営している。
+predict|予測する|v|It is hard to [predict] the future.|未来を予測するのは難しい。
+preserve|保存する|v|We must [preserve] old buildings.|私たちは古い建物を保存しなければならない。
+recover|回復する|v|He has fully [recovered] from his illness.|彼は病気から完全に回復した。
+rely|頼る|v|You can [rely] on me.|私を頼りにしていいですよ。
+rescue|救助する|v|The firefighters [rescued] a child from the fire.|消防士が火事から子どもを救助した。
+satisfy|満足させる|v|The meal [satisfied] everyone.|その食事に皆が満足した。
+seek|探し求める|v|Many people come to the city to [seek] work.|多くの人が仕事を求めてその都市にやって来る。
+select|選び出す|v|She was [selected] as team captain.|彼女はチームのキャプテンに選ばれた。
+settle|定住する|v|They [settled] in Canada after the war.|彼らは戦後カナダに定住した。
+shift|移す|v|He [shifted] his attention to the screen.|彼は注意を画面に移した。
+store|保管する|v|[Store] this medicine in a cool place.|この薬は涼しい場所に保管してください。
+struggle|奮闘する|v|He [struggled] to finish the work on time.|彼は時間内に仕事を終えようと奮闘した。
+surround|囲む|v|The house is [surrounded] by trees.|その家は木々に囲まれている。
+suspect|疑う|v|The police [suspect] him of stealing.|警察は彼に窃盗の疑いをかけている。
+vary|異なる|v|Prices [vary] from shop to shop.|値段は店によって異なる。
+accessible|利用しやすい|a|The museum is [accessible] by wheelchair.|その博物館は車いすで利用できる。
+aggressive|攻撃的な|a|That dog can be [aggressive] toward strangers.|あの犬は見知らぬ人に攻撃的になることがある。
+artificial|人工の|a|This drink contains no [artificial] colors.|この飲み物には人工着色料が入っていない。
+aware|気づいている|a|Are you [aware] of the danger?|危険に気づいていますか。
+capable|能力がある|a|She is [capable] of running the company.|彼女はその会社を経営する能力がある。
+chemical|化学の|a|The factory had a [chemical] accident.|その工場で化学事故が起きた。
+complicated|複雑な|a|The rules of this game are [complicated].|このゲームのルールは複雑だ。
+constant|絶え間ない|a|The baby needs [constant] care.|その赤ちゃんには絶え間ない世話が必要だ。
+critical|批判的な|a|He is very [critical] of the government.|彼は政府に対してとても批判的だ。
+delicate|繊細な|a|This silk is very [delicate].|この絹はとても繊細だ。
+emotional|感情的な|a|She became [emotional] during her speech.|彼女はスピーチの途中で感情的になった。
+equivalent|同等の|a|One dollar is [equivalent] to about 150 yen.|1ドルは約150円に相当する。
+financial|財政上の|a|The company is in [financial] trouble.|その会社は財政難に陥っている。
+fundamental|基本的な|a|Freedom of speech is a [fundamental] right.|言論の自由は基本的な権利だ。
+harmful|害のある|a|Smoking is [harmful] to your health.|喫煙は健康に害がある。
+initial|最初の|a|My [initial] plan was to study law.|私の当初の計画は法律を学ぶことだった。
+intense|強烈な|a|The heat was [intense] in August.|8月の暑さは強烈だった。
+legal|法律の|a|She asked a lawyer for [legal] advice.|彼女は弁護士に法律上の助言を求めた。
+logical|論理的な|a|His explanation was clear and [logical].|彼の説明は明確で論理的だった。
+mature|成熟した|a|She is very [mature] for her age.|彼女は年の割にとても大人びている。
+medical|医療の|a|He needs [medical] treatment.|彼には医療処置が必要だ。
+mental|精神の|a|Stress can affect your [mental] health.|ストレスは心の健康に影響しうる。
+minor|重要でない|a|There are a few [minor] mistakes in the report.|報告書にはいくつか小さな誤りがある。
+mutual|相互の|a|Friendship is based on [mutual] respect.|友情は互いへの敬意に基づいている。
+neutral|中立の|a|Switzerland remained [neutral] during the war.|スイスは戦争中中立を保った。
+nutritious|栄養のある|a|Vegetables are cheap and [nutritious].|野菜は安くて栄養がある。
+permanent|永続的な|a|She is looking for a [permanent] job.|彼女は正社員の仕事を探している。
+practical|実用的な|a|This book gives [practical] advice on cooking.|この本は料理について実用的な助言をしてくれる。
+primary|主要な|a|Our [primary] goal is to reduce costs.|私たちの主な目標はコストを減らすことだ。
+reasonable|手ごろな|a|The hotel offers rooms at [reasonable] prices.|そのホテルは手ごろな料金で部屋を提供している。
+remote|遠く離れた|a|They live in a [remote] village in the mountains.|彼らは山奥の人里離れた村に住んでいる。
+sensitive|敏感な|a|My skin is [sensitive] to the sun.|私の肌は日光に敏感だ。
+significant|重要な|a|This is a [significant] discovery.|これは重要な発見だ。
+stable|安定した|a|The patient's condition is now [stable].|患者の容体は今は安定している。
+temporary|一時的な|a|She found a [temporary] job for the summer.|彼女は夏の間の臨時の仕事を見つけた。
+visible|目に見える|a|The island is [visible] from the beach.|その島は浜辺から見える。
+accidentally|偶然に|adv|I [accidentally] met my teacher at the station.|駅で偶然先生に会った。
+apparently|どうやら|adv|[Apparently], the shop is closed today.|どうやらその店は今日は休みらしい。
+constantly|絶えず|adv|The baby cried [constantly].|赤ちゃんは絶えず泣いていた。
+definitely|確かに|adv|I will [definitely] come to your party.|あなたのパーティーには必ず行きます。
+entirely|完全に|adv|I [entirely] agree with you.|あなたに全面的に賛成です。
+increasingly|ますます|adv|It is becoming [increasingly] difficult to find a job.|仕事を見つけるのはますます難しくなっている。
+obviously|明らかに|adv|He was [obviously] upset.|彼は明らかに動揺していた。
+originally|もともと|adv|This building was [originally] a school.|この建物はもともと学校だった。
+particularly|特に|adv|I [particularly] like Japanese food.|私は特に和食が好きだ。
+relatively|比較的|adv|The test was [relatively] easy.|そのテストは比較的簡単だった。
+rarely|めったに〜ない|adv|He [rarely] eats breakfast.|彼はめったに朝食をとらない。
+#準1級
+adversity|逆境|n|She showed great courage in the face of [adversity].|彼女は逆境に直面しても大きな勇気を示した。
+affluence|裕福|n|The town's [affluence] came from the silk trade.|その町の豊かさは絹の交易によるものだった。
+consensus|合意|n|The committee reached a [consensus] on the issue.|委員会はその問題について合意に達した。
+controversy|論争|n|The new law caused a lot of [controversy].|新しい法律は多くの論争を引き起こした。
+deficit|赤字|n|The government is trying to reduce the budget [deficit].|政府は財政赤字を減らそうとしている。
+discrepancy|食い違い|n|There is a [discrepancy] between the two reports.|2つの報告書の間に食い違いがある。
+hypothesis|仮説|n|The experiment supported her [hypothesis].|その実験は彼女の仮説を裏付けた。
+incentive|動機づけ|n|The bonus gives workers an [incentive] to work harder.|ボーナスは労働者がもっと働く動機になる。
+integrity|誠実さ|n|He is a man of great [integrity].|彼はとても誠実な人だ。
+jurisdiction|管轄権|n|This case is outside the court's [jurisdiction].|この事件はその裁判所の管轄外だ。
+legislation|法律制定|n|New [legislation] on data privacy was passed.|個人情報保護に関する新しい法律が可決された。
+misconception|誤解|n|It is a common [misconception] that bats are blind.|コウモリは目が見えないというのはよくある誤解だ。
+precaution|予防措置|n|Take [precautions] against fire.|火災に対する予防措置をとりなさい。
+prerequisite|前提条件|n|A degree is a [prerequisite] for this job.|この仕事には学位が前提条件だ。
+remedy|治療法|n|Honey is a traditional [remedy] for a sore throat.|はちみつはのどの痛みに対する昔ながらの治療法だ。
+setback|挫折|n|The injury was a major [setback] for the player.|そのけがは選手にとって大きな挫折だった。
+surveillance|監視|n|The suspect was under police [surveillance].|容疑者は警察の監視下にあった。
+tribute|賛辞|n|The concert was a [tribute] to the late singer.|そのコンサートは亡くなった歌手にささげられたものだった。
+venue|開催地|n|The [venue] for the conference has changed.|会議の会場が変更になった。
+abundance|豊富さ|n|There is an [abundance] of fish in this river.|この川には魚が豊富にいる。
+acquisition|獲得|n|Language [acquisition] begins in early childhood.|言語の習得は幼児期に始まる。
+allegation|（根拠のない）申し立て|n|The minister denied the [allegations] of bribery.|大臣は収賄の疑惑を否定した。
+alliance|同盟|n|The two countries formed an [alliance].|その2国は同盟を結んだ。
+anecdote|逸話|n|He told an amusing [anecdote] about his childhood.|彼は子どもの頃の面白い逸話を話した。
+apprehension|不安|n|She felt some [apprehension] about the interview.|彼女は面接に少し不安を感じていた。
+aptitude|適性|n|He has an [aptitude] for languages.|彼には語学の適性がある。
+arbitration|仲裁|n|The dispute was settled by [arbitration].|その紛争は仲裁によって解決された。
+asset|資産|n|Her experience is a great [asset] to the team.|彼女の経験はチームにとって大きな財産だ。
+blunder|大失敗|n|Forgetting her name was a terrible [blunder].|彼女の名前を忘れたのはひどい失態だった。
+breakthrough|飛躍的進歩|n|Scientists made a [breakthrough] in cancer research.|科学者たちはがん研究で飛躍的な進歩を遂げた。
+bureaucracy|官僚制|n|Too much [bureaucracy] slows everything down.|過度の官僚主義はあらゆることを遅らせる。
+catastrophe|大災害|n|The flood was a [catastrophe] for the region.|その洪水は地域にとって大災害だった。
+coalition|連立|n|The two parties formed a [coalition] government.|その2党は連立政権を作った。
+commodity|産品|n|Coffee is one of the world's most traded [commodities].|コーヒーは世界で最も取引される産品の1つだ。
+compassion|思いやり|n|She treats her patients with [compassion].|彼女は思いやりをもって患者に接している。
+compliance|法令順守|n|The company is checked for [compliance] with safety rules.|その会社は安全規則を守っているか検査される。
+conscience|良心|n|He has a guilty [conscience] about lying.|彼はうそをついたことで良心がとがめている。
+contingency|不測の事態|n|We need a plan for every [contingency].|あらゆる不測の事態に備えた計画が必要だ。
+correlation|相関関係|n|There is a [correlation] between sleep and health.|睡眠と健康の間には相関関係がある。
+criterion|基準|n|What [criteria] are used to select the winner?|勝者を選ぶのにどんな基準が使われるのですか。
+deforestation|森林破壊|n|[Deforestation] is a major cause of climate change.|森林破壊は気候変動の大きな原因だ。
+depletion|枯渇|n|The [depletion] of the ozone layer is a serious problem.|オゾン層の破壊は深刻な問題だ。
+deterrent|抑止力|n|Security cameras act as a [deterrent] to crime.|防犯カメラは犯罪の抑止力となる。
+dilemma|板挟み|n|She faced a [dilemma] between work and family.|彼女は仕事と家庭の板挟みになった。
+discretion|裁量|n|The decision is left to the manager's [discretion].|その決定は部長の裁量に任されている。
+drought|干ばつ|n|The [drought] destroyed most of the crops.|干ばつで作物の大半がだめになった。
+embargo|通商禁止|n|The country placed an [embargo] on oil imports.|その国は石油の輸入を禁止した。
+endeavor|努力|n|Their [endeavors] to save the forest succeeded.|森を守ろうとする彼らの努力は実を結んだ。
+epidemic|流行病|n|A flu [epidemic] spread across the country.|インフルエンザの流行が全国に広がった。
+expenditure|支出|n|The government cut [expenditure] on defense.|政府は防衛費の支出を削減した。
+fatigue|疲労|n|He was suffering from [fatigue] after the long trip.|彼は長旅のあと疲労に苦しんでいた。
+feat|偉業|n|Climbing Everest alone is an amazing [feat].|単独でエベレストに登るのは驚くべき偉業だ。
+fraud|詐欺|n|He was arrested for credit card [fraud].|彼はクレジットカード詐欺で逮捕された。
+friction|摩擦|n|There is growing [friction] between the two nations.|両国の間の摩擦が強まっている。
+grievance|不満|n|The workers expressed their [grievances] to the boss.|労働者たちは上司に不満を訴えた。
+hazard|危険要因|n|Wet floors are a safety [hazard].|濡れた床は安全上の危険要因だ。
+hygiene|衛生|n|Good [hygiene] helps prevent disease.|衛生状態をよく保つことは病気の予防に役立つ。
+implication|含意|n|What are the [implications] of this decision?|この決定にはどんな意味合いがあるのか。
+infrastructure|社会基盤|n|The country needs to improve its [infrastructure].|その国はインフラを改善する必要がある。
+inquiry|問い合わせ|n|We received many [inquiries] about the new product.|新製品について多くの問い合わせを受けた。
+insight|洞察|n|The book gives us [insight] into Japanese culture.|その本は日本文化への洞察を与えてくれる。
+intuition|直感|n|I followed my [intuition] and took the job.|私は直感に従ってその仕事を引き受けた。
+irrigation|灌漑|n|The farmers built an [irrigation] system.|農民たちは灌漑設備を作った。
+livelihood|生計|n|Fishing is the main [livelihood] of the villagers.|漁業が村人たちの主な生計の手段だ。
+malfunction|故障|n|The accident was caused by an engine [malfunction].|その事故はエンジンの故障によって引き起こされた。
+mandate|権限|n|The government has a [mandate] to raise taxes.|政府には増税の権限がある。
+merit|長所|n|Each plan has its own [merits].|それぞれの計画に長所がある。
+milestone|画期的な出来事|n|The moon landing was a [milestone] in history.|月面着陸は歴史上の画期的な出来事だった。
+monopoly|独占|n|The company has a [monopoly] on the market.|その会社が市場を独占している。
+morale|士気|n|The victory boosted the team's [morale].|勝利でチームの士気が上がった。
+negligence|怠慢|n|The accident was due to the driver's [negligence].|その事故は運転手の不注意によるものだった。
+nuisance|迷惑|n|The noise from the party was a [nuisance].|パーティーの騒音は迷惑だった。
+obligation|義務|n|You have no [obligation] to buy anything.|何かを買う義務はありません。
+outbreak|（戦争・病気の）発生|n|There was an [outbreak] of food poisoning at the school.|その学校で食中毒が発生した。
+outcome|結果|n|Nobody could predict the [outcome] of the election.|誰も選挙の結果を予想できなかった。
+paradox|逆説|n|It's a [paradox] that the more you know, the less you understand.|知れば知るほどわからなくなるというのは逆説的だ。
+perception|認識|n|The public's [perception] of the company has changed.|その会社に対する世間の認識は変わった。
+pesticide|殺虫剤|n|These vegetables are grown without [pesticides].|これらの野菜は農薬を使わずに育てられている。
+petition|嘆願書|n|Over 10,000 people signed the [petition].|1万人以上がその嘆願書に署名した。
+predicament|苦境|n|He found himself in a difficult [predicament].|彼は困った苦境に陥った。
+premise|（議論の）前提|n|His argument is based on a false [premise].|彼の主張は誤った前提に基づいている。
+prestige|名声|n|The university has great [prestige].|その大学は高い名声を誇っている。
+prosperity|繁栄|n|The new trade route brought [prosperity] to the town.|新しい交易路が町に繁栄をもたらした。
+provision|規定|n|The contract includes a [provision] for cancellation.|その契約には解約に関する規定がある。
+quota|割り当て量|n|Each worker has a daily sales [quota].|各従業員には1日の販売ノルマがある。
+recession|景気後退|n|Many people lost their jobs during the [recession].|不況の間に多くの人が職を失った。
+refuge|避難所|n|They took [refuge] in a church during the storm.|彼らは嵐の間、教会に避難した。
+rehabilitation|社会復帰|n|The program helps the [rehabilitation] of prisoners.|そのプログラムは受刑者の社会復帰を支援している。
+remnant|残り|n|These walls are [remnants] of an old castle.|これらの壁は古い城の名残だ。
+renovation|改修|n|The hotel is closed for [renovation].|そのホテルは改装のため休業している。
+reputation|評判|n|The restaurant has a good [reputation].|そのレストランは評判がいい。
+resignation|辞職|n|The minister announced his [resignation].|大臣は辞任を発表した。
+retaliation|報復|n|The attack was in [retaliation] for the bombing.|その攻撃は爆撃に対する報復だった。
+sanction|制裁|n|The UN imposed economic [sanctions] on the country.|国連はその国に経済制裁を科した。
+sediment|堆積物|n|[Sediment] builds up at the bottom of the river.|川底には堆積物がたまる。
+shortage|不足|n|There is a [shortage] of nurses in the area.|その地域では看護師が不足している。
+skepticism|懐疑|n|The new theory was met with [skepticism].|その新しい理論は懐疑的に受け止められた。
+stimulus|刺激|n|The government's plan is a [stimulus] to the economy.|政府の計画は経済への刺激策だ。
+subsidy|補助金|n|Farmers receive [subsidies] from the government.|農家は政府から補助金を受け取っている。
+successor|後継者|n|He named his son as his [successor].|彼は息子を後継者に指名した。
+testimony|証言|n|The witness's [testimony] was important in the trial.|裁判では目撃者の証言が重要だった。
+threshold|境目|n|We are on the [threshold] of a new era.|私たちは新しい時代の入り口に立っている。
+turmoil|混乱|n|The country was in political [turmoil].|その国は政治的混乱の中にあった。
+upheaval|大変動|n|The revolution caused a great social [upheaval].|革命は大きな社会変動を引き起こした。
+verdict|評決|n|The jury reached a [verdict] of not guilty.|陪審は無罪の評決を下した。
+virtue|美徳|n|Patience is a [virtue].|忍耐は美徳だ。
+warranty|保証書|n|The TV comes with a two-year [warranty].|そのテレビには2年間の保証がついている。
+scarcely|ほとんど〜ない|adv|I could [scarcely] believe my eyes.|私は自分の目がほとんど信じられなかった。
+inadvertently|うっかり|adv|He [inadvertently] sent the email to the wrong person.|彼はうっかりメールを違う人に送ってしまった。
+predominantly|主に|adv|The audience was [predominantly] young women.|観客は主に若い女性だった。
+allegedly|伝えられるところでは|adv|He [allegedly] stole the money from his boss.|彼は上司からお金を盗んだとされている。
+arguably|おそらく間違いなく|adv|She is [arguably] the best player in the world.|彼女はおそらく世界最高の選手だろう。
+consecutively|連続して|adv|The team won five games [consecutively].|そのチームは5試合連続で勝った。
+deliberately|わざと|adv|He [deliberately] broke the vase.|彼はわざと花瓶を割った。
+exclusively|独占的に|adv|This product is sold [exclusively] online.|この商品はオンラインでのみ販売されている。
+explicitly|明確に|adv|The rules [explicitly] forbid cheating.|規則は不正行為を明確に禁止している。
+inevitably|必然的に|adv|Prices will [inevitably] rise.|物価は必然的に上がるだろう。
+invariably|必ず|adv|He is [invariably] late for meetings.|彼は会議にいつも決まって遅れてくる。
+presumably|たぶん|adv|[Presumably], the train was delayed by the snow.|たぶん電車は雪で遅れたのだろう。
+readily|快く|adv|She [readily] agreed to help us.|彼女は快く私たちを手伝うことに同意した。
+simultaneously|同時に|adv|The two events happened [simultaneously].|その2つの出来事は同時に起こった。
+subsequently|その後|adv|He [subsequently] became a famous writer.|彼はその後有名な作家になった。
+virtually|事実上|adv|The town was [virtually] destroyed by the earthquake.|町は地震で事実上壊滅した。
+unanimously|満場一致で|adv|The plan was [unanimously] approved.|その計画は満場一致で承認された。
+abolish|廃止する|v|Many countries have [abolished] the death penalty.|多くの国が死刑を廃止している。
+accelerate|加速する|v|The car [accelerated] onto the highway.|車は加速して高速道路に入った。
+accumulate|蓄積する|v|Dust [accumulated] on the old books.|古い本にほこりが積もった。
+advocate|提唱する|v|The group [advocates] the use of clean energy.|その団体はクリーンエネルギーの利用を提唱している。
+alleviate|和らげる|v|This medicine will [alleviate] the pain.|この薬は痛みを和らげるだろう。
+allocate|割り当てる|v|The city [allocated] money for a new park.|市は新しい公園に予算を割り当てた。
+anticipate|予期する|v|We don't [anticipate] any problems.|何の問題も予想していない。
+comply|（規則に）従う|v|All products must [comply] with safety standards.|すべての製品は安全基準に従わなければならない。
+compensate|補償する|v|The company [compensated] the workers for their injuries.|会社は労働者のけがを補償した。
+condemn|非難する|v|World leaders [condemned] the attack.|世界の指導者たちはその攻撃を非難した。
+confiscate|没収する|v|The teacher [confiscated] his phone during class.|先生は授業中に彼の電話を没収した。
+deteriorate|悪化する|v|His health [deteriorated] rapidly.|彼の健康状態は急速に悪化した。
+diminish|減少する|v|The pain [diminished] after a few days.|数日後に痛みは弱まった。
+disclose|公開する|v|The company refused to [disclose] its profits.|その会社は利益の公開を拒んだ。
+discard|処分する|v|Please [discard] used batteries properly.|使用済みの電池は適切に処分してください。
+endorse|（公に）支持する|v|The famous actor [endorsed] the candidate.|その有名俳優はその候補者への支持を表明した。
+exaggerate|誇張する|v|He tends to [exaggerate] his achievements.|彼は自分の業績を誇張しがちだ。
+exploit|搾取する|v|The workers were [exploited] by the factory owner.|労働者たちは工場主に搾取されていた。
+facilitate|容易にする|v|The new software will [facilitate] communication.|新しいソフトウェアは意思疎通を容易にするだろう。
+fluctuate|変動する|v|Vegetable prices [fluctuate] with the seasons.|野菜の値段は季節によって変動する。
+hinder|妨げる|v|Heavy snow [hindered] the rescue work.|大雪が救助活動を妨げた。
+impose|課す|v|The government [imposed] a new tax on cigarettes.|政府はたばこに新たな税を課した。
+infringe|侵害する|v|The law [infringes] on our freedom of speech.|その法律は私たちの言論の自由を侵害している。
+inhibit|抑制する|v|This drug [inhibits] the growth of cancer cells.|この薬はがん細胞の増殖を抑制する。
+mitigate|軽減する|v|Trees can [mitigate] the effects of heat in cities.|樹木は都市の暑さの影響を軽減できる。
+persist|固執する|v|He [persisted] in his opinion despite the criticism.|彼は批判にもかかわらず自分の意見に固執した。
+postpone|延期する|v|The game was [postponed] because of rain.|試合は雨のため延期された。
+provoke|（怒りなどを）引き起こす|v|His comments [provoked] anger among the fans.|彼の発言はファンの怒りを買った。
+reconcile|和解させる|v|The two brothers were finally [reconciled].|2人の兄弟はついに和解した。
+refrain|控える|v|Please [refrain] from talking during the movie.|映画の上映中はおしゃべりをお控えください。
+retain|保持する|v|The company wants to [retain] its best workers.|その会社は優秀な社員を引き留めたいと思っている。
+scrutinize|精査する|v|The lawyer [scrutinized] the contract.|弁護士は契約書を精査した。
+simulate|模擬実験する|v|The computer can [simulate] an earthquake.|そのコンピューターは地震を再現できる。
+undermine|弱体化させる|v|The scandal [undermined] public trust in the government.|その不祥事は政府に対する国民の信頼を損なった。
+verify|検証する|v|Please [verify] your email address.|メールアドレスを確認してください。
+withstand|耐える|v|The building is designed to [withstand] earthquakes.|その建物は地震に耐えるよう設計されている。
+abduct|誘拐する|v|The child was [abducted] on her way home.|その子は帰宅途中に誘拐された。
+abstain|棄権する|v|Three members [abstained] from voting.|3人のメンバーが投票を棄権した。
+acclaim|称賛する|v|The novel was [acclaimed] by critics.|その小説は批評家に絶賛された。
+adhere|固守する|v|We must [adhere] to the rules.|私たちは規則を守らなければならない。
+adjourn|休会する|v|The meeting was [adjourned] until Monday.|会議は月曜日まで休会となった。
+alienate|疎外する|v|His rude behavior [alienated] his friends.|彼の無礼な振る舞いが友人たちを遠ざけた。
+amend|（法律などを）修正する|v|The law was [amended] last year.|その法律は昨年改正された。
+appease|なだめる|v|The government tried to [appease] the angry protesters.|政府は怒った抗議者たちをなだめようとした。
+ascertain|突き止める|v|The police are trying to [ascertain] the cause of the fire.|警察は火事の原因を突き止めようとしている。
+aspire|熱望する|v|She [aspires] to become a doctor.|彼女は医者になることを強く望んでいる。
+assimilate|同化する|v|Immigrants often find it hard to [assimilate].|移民は同化するのに苦労することが多い。
+attain|達成する|v|He [attained] his goal of becoming a pilot.|彼はパイロットになるという目標を達成した。
+augment|増大させる|v|He works part-time to [augment] his income.|彼は収入を増やすためにアルバイトをしている。
+bewilder|当惑させる|v|The complicated instructions [bewildered] me.|複雑な説明書に私は当惑した。
+boost|押し上げる|v|The new product [boosted] sales.|新製品が売り上げを押し上げた。
+circumvent|（規則などを）回避する|v|They found a way to [circumvent] the law.|彼らは法の網をくぐる方法を見つけた。
+coerce|強要する|v|He was [coerced] into signing the contract.|彼は契約書への署名を強要された。
+collaborate|協力する|v|The two universities [collaborated] on the research.|その2つの大学はその研究で協力した。
+commemorate|記念する|v|A statue was built to [commemorate] the victory.|勝利を記念して像が建てられた。
+compile|（資料を）編集する|v|She [compiled] a list of useful websites.|彼女は役に立つウェブサイトのリストをまとめた。
+concede|（しぶしぶ）認める|v|He [conceded] that he had made a mistake.|彼は間違いを犯したことをしぶしぶ認めた。
+confine|閉じ込める|v|The dog was [confined] to a small cage.|その犬は小さなおりに閉じ込められていた。
+consolidate|統合する|v|The two banks [consolidated] into one.|その2つの銀行は1つに統合された。
+contaminate|汚染する|v|The river was [contaminated] by factory waste.|その川は工場排水で汚染された。
+contemplate|熟考する|v|She is [contemplating] changing jobs.|彼女は転職をじっくり考えている。
+curb|抑える|v|The government is trying to [curb] inflation.|政府はインフレを抑えようとしている。
+deduce|推論する|v|From the evidence, we can [deduce] that he was there.|証拠から、彼がそこにいたと推論できる。
+defy|反抗する|v|The students [defied] the school rules.|生徒たちは校則に反抗した。
+deplete|使い果たす|v|Overfishing has [depleted] fish stocks.|乱獲で魚の資源量が激減した。
+deprive|奪う|v|The prisoners were [deprived] of sleep.|囚人たちは睡眠を奪われた。
+detain|拘留する|v|The suspect was [detained] by the police.|容疑者は警察に拘留された。
+deviate|逸脱する|v|The plane [deviated] from its planned route.|飛行機は予定の航路からそれた。
+discern|見分ける|v|It was hard to [discern] the truth.|真実を見極めるのは難しかった。
+dispatch|派遣する|v|The government [dispatched] troops to the area.|政府はその地域に部隊を派遣した。
+displace|立ち退かせる|v|Thousands of people were [displaced] by the flood.|洪水で何千人もの人が住む場所を追われた。
+dissuade|思いとどまらせる|v|I tried to [dissuade] him from quitting school.|私は彼に退学を思いとどまらせようとした。
+divert|そらす|v|The traffic was [diverted] because of the accident.|事故のため交通は迂回させられた。
+embark|乗り出す|v|She [embarked] on a new career as a writer.|彼女は作家として新しい道に乗り出した。
+embrace|受け入れる|v|The company [embraced] new technology.|その会社は新しい技術を積極的に受け入れた。
+enact|（法律を）制定する|v|The law was [enacted] in 2020.|その法律は2020年に制定された。
+entail|伴う|v|The job [entails] a lot of travel.|その仕事には出張が多く伴う。
+eradicate|根絶する|v|Smallpox was [eradicated] in 1980.|天然痘は1980年に根絶された。
+evacuate|避難させる|v|Residents were [evacuated] before the typhoon.|台風の前に住民は避難させられた。
+evade|逃れる|v|He was accused of [evading] taxes.|彼は脱税で告発された。
+exempt|免除する|v|Students are [exempted] from the fee.|学生はその料金を免除される。
+expel|追放する|v|He was [expelled] from school for cheating.|彼はカンニングで退学処分になった。
+fabricate|でっち上げる|v|The reporter [fabricated] the story.|その記者は記事をでっち上げた。
+forfeit|（権利などを）失う|v|If you cancel now, you will [forfeit] your deposit.|今キャンセルすると手付金は戻りません。
+foster|育成する|v|The program [fosters] creativity in children.|そのプログラムは子どもの創造力を育てる。
+impair|損なう|v|Lack of sleep can [impair] your judgment.|睡眠不足は判断力を損なうことがある。
+implement|実行する|v|The new policy will be [implemented] next month.|新しい方針は来月実施される。
+incur|（損害などを）招く|v|The company [incurred] huge losses.|その会社は巨額の損失を出した。
+induce|誘発する|v|This medicine may [induce] sleepiness.|この薬は眠気を誘発することがある。
+inflict|（損害などを）与える|v|The storm [inflicted] serious damage on the town.|嵐は町に深刻な被害を与えた。
+instigate|扇動する|v|He was accused of [instigating] the riot.|彼は暴動を扇動したとして告発された。
+intervene|介入する|v|The police had to [intervene] in the fight.|警察はそのけんかに介入しなければならなかった。
+jeopardize|危険にさらす|v|One mistake could [jeopardize] the whole project.|1つのミスがプロジェクト全体を危うくしかねない。
+lament|嘆く|v|Many people [lamented] the loss of the old theater.|多くの人が古い劇場がなくなったことを嘆いた。
+linger|長居する|v|The guests [lingered] after the party.|客たちはパーティーのあとも居残った。
+manipulate|操作する|v|The media can [manipulate] public opinion.|メディアは世論を操作することができる。
+negotiate|交渉する|v|The union [negotiated] for higher wages.|組合は賃上げを求めて交渉した。
+nominate|指名する|v|She was [nominated] for an Academy Award.|彼女はアカデミー賞にノミネートされた。
+nurture|育む|v|Parents should [nurture] their children's talents.|親は子どもの才能を育むべきだ。
+obstruct|妨害する|v|A fallen tree [obstructed] the road.|倒木が道路をふさいでいた。
+outweigh|上回る|v|The benefits [outweigh] the risks.|利点がリスクを上回る。
+overlook|見落とす|v|I [overlooked] an important detail.|私は重要な点を見落としていた。
+perceive|知覚する|v|Dogs can [perceive] sounds we cannot hear.|犬は人間には聞こえない音を感知できる。
+perpetuate|永続させる|v|Such movies [perpetuate] stereotypes.|そのような映画は固定観念を永続させる。
+plunge|急落する|v|Stock prices [plunged] yesterday.|昨日、株価が急落した。
+procrastinate|先延ばしにする|v|Stop [procrastinating] and start your homework.|先延ばしにするのはやめて宿題を始めなさい。
+prosecute|起訴する|v|He was [prosecuted] for drunk driving.|彼は飲酒運転で起訴された。
+rectify|是正する|v|We will [rectify] the error as soon as possible.|できるだけ早く誤りを訂正します。
+reimburse|払い戻す|v|The company will [reimburse] your travel expenses.|会社が旅費を払い戻してくれる。
+relinquish|放棄する|v|The king was forced to [relinquish] his power.|王は権力の放棄を余儀なくされた。
+replenish|補充する|v|The store [replenishes] its shelves every morning.|その店は毎朝棚に商品を補充する。
+revoke|取り消す|v|His driver's license was [revoked].|彼の運転免許は取り消された。
+salvage|救出する|v|They [salvaged] some furniture from the fire.|彼らは火事から家具をいくつか運び出した。
+soar|急上昇する|v|Prices [soared] after the disaster.|災害のあと物価が急騰した。
+stipulate|規定する|v|The contract [stipulates] that payment must be made in cash.|契約は支払いを現金で行うよう定めている。
+subside|静まる|v|The storm finally [subsided].|嵐はようやく収まった。
+succumb|屈する|v|He finally [succumbed] to temptation.|彼はついに誘惑に負けた。
+supplement|補う|v|She [supplements] her diet with vitamins.|彼女はビタミン剤で食事を補っている。
+suppress|鎮圧する|v|The army [suppressed] the rebellion.|軍隊は反乱を鎮圧した。
+surpass|しのぐ|v|The results [surpassed] our expectations.|結果は私たちの期待を上回った。
+sustain|持続させる|v|It is hard to [sustain] economic growth.|経済成長を持続させるのは難しい。
+thrive|繁栄する|v|The business is [thriving].|その事業は繁盛している。
+tolerate|我慢する|v|I can't [tolerate] his rudeness any longer.|彼の無礼にはもう我慢できない。
+uphold|（判決などを）支持する|v|The court [upheld] the original decision.|裁判所は原判決を支持した。
+vanish|消える|v|The plane [vanished] from the radar.|その飛行機はレーダーから消えた。
+vow|誓う|v|He [vowed] never to smoke again.|彼は二度とたばこを吸わないと誓った。
+yield|産出する|v|This land [yields] good crops.|この土地はよい作物を産出する。
+ambiguous|曖昧な|a|His answer was deliberately [ambiguous].|彼の答えはわざと曖昧にされていた。
+arbitrary|恣意的な|a|The rules seem completely [arbitrary].|その規則はまったく恣意的に思える。
+coherent|首尾一貫した|a|She gave a clear and [coherent] explanation.|彼女は明快で筋の通った説明をした。
+compulsory|義務的な|a|Education is [compulsory] until the age of 15.|15歳までは教育が義務となっている。
+conspicuous|目立つ|a|He wore a [conspicuous] red hat.|彼は目立つ赤い帽子をかぶっていた。
+contemporary|現代の|a|The museum shows [contemporary] art.|その美術館は現代美術を展示している。
+credible|信頼できる|a|We need more [credible] evidence.|もっと信頼できる証拠が必要だ。
+diligent|勤勉な|a|She is a [diligent] student.|彼女は勤勉な学生だ。
+eloquent|雄弁な|a|He gave an [eloquent] speech.|彼は雄弁なスピーチをした。
+feasible|実現可能な|a|Is it [feasible] to finish by Friday?|金曜日までに終えるのは可能ですか。
+hostile|敵意のある|a|The crowd was [hostile] to the speaker.|群衆は演説者に敵意を抱いていた。
+imminent|差し迫った|a|The storm is [imminent].|嵐が差し迫っている。
+inevitable|避けられない|a|Change is [inevitable].|変化は避けられない。
+lucrative|もうかる|a|He has a [lucrative] job in finance.|彼は金融業界で高収入の仕事に就いている。
+meticulous|細心の注意を払った|a|She is [meticulous] about her work.|彼女は仕事にとても几帳面だ。
+obsolete|時代遅れの|a|This software is now [obsolete].|このソフトウェアはもう時代遅れだ。
+plausible|もっともらしい|a|His excuse sounded [plausible].|彼の言い訳はもっともらしく聞こえた。
+prevalent|広く行き渡った|a|This disease is [prevalent] in hot countries.|この病気は暑い国々で広く見られる。
+prudent|慎重な|a|It would be [prudent] to save some money.|いくらか貯金しておくのが賢明だろう。
+reluctant|気の進まない|a|He was [reluctant] to talk about the accident.|彼はその事故について話したがらなかった。
+scarce|乏しい|a|Water is [scarce] in the desert.|砂漠では水が乏しい。
+sophisticated|洗練された|a|The restaurant has a [sophisticated] atmosphere.|そのレストランは洗練された雰囲気だ。
+tedious|退屈な|a|Filling in forms is a [tedious] job.|書類の記入は退屈な仕事だ。
+vulnerable|傷つきやすい|a|Old people are [vulnerable] to the flu.|高齢者はインフルエンザにかかりやすい。
+abrupt|突然の|a|The car came to an [abrupt] stop.|車は急停止した。
+adverse|不利な|a|The drug has no [adverse] effects.|その薬には副作用がない。
+agile|機敏な|a|Cats are very [agile] animals.|猫はとても機敏な動物だ。
+ample|十分すぎるほどの|a|There is [ample] space for everyone.|全員が入れる十分な広さがある。
+apprehensive|不安な|a|She was [apprehensive] about her first day at work.|彼女は出勤初日のことを不安に思っていた。
+arrogant|傲慢な|a|His [arrogant] attitude annoyed everyone.|彼の傲慢な態度は皆をいらだたせた。
+authentic|本物の|a|This restaurant serves [authentic] Italian food.|このレストランは本場のイタリア料理を出す。
+benevolent|慈悲深い|a|The king was [benevolent] to the poor.|王は貧しい人々に慈悲深かった。
+blunt|無遠慮な|a|To be [blunt], your plan won't work.|はっきり言うと、あなたの計画はうまくいかない。
+candid|率直な|a|Thank you for your [candid] opinion.|率直なご意見をありがとうございます。
+cautious|用心深い|a|Be [cautious] when driving in the rain.|雨の中を運転するときは用心しなさい。
+chronic|慢性の|a|He suffers from [chronic] back pain.|彼は慢性的な腰痛に悩まされている。
+comprehensive|包括的な|a|The book is a [comprehensive] guide to Kyoto.|その本は京都の総合的なガイドだ。
+concise|簡潔な|a|Please keep your answer [concise].|答えは簡潔にしてください。
+confidential|機密の|a|This information is strictly [confidential].|この情報は極秘だ。
+crucial|極めて重要な|a|The next game is [crucial] for our team.|次の試合はチームにとって極めて重要だ。
+cumbersome|扱いにくい|a|The old computer was large and [cumbersome].|その古いコンピューターは大きくて扱いにくかった。
+decent|まともな|a|I want to find a [decent] job.|まともな仕事を見つけたい。
+deliberate|故意の|a|It was a [deliberate] attempt to cheat.|それは故意の不正行為だった。
+desolate|荒涼とした|a|The village looked [desolate] in winter.|冬の村は荒涼として見えた。
+detrimental|有害な|a|Too much sugar is [detrimental] to your health.|砂糖のとりすぎは健康に有害だ。
+dubious|疑わしい|a|His story sounds [dubious] to me.|彼の話は私には疑わしく聞こえる。
+elaborate|精巧な|a|She made an [elaborate] cake for the wedding.|彼女は結婚式のために手の込んだケーキを作った。
+eminent|著名な|a|He is an [eminent] scientist.|彼は著名な科学者だ。
+exquisite|極上の|a|The hotel serves [exquisite] food.|そのホテルは極上の料理を出す。
+fertile|肥沃な|a|The land here is very [fertile].|ここの土地はとても肥沃だ。
+fierce|激しい|a|There was a [fierce] battle for first place.|首位をめぐって激しい戦いがあった。
+frugal|倹約的な|a|They live a [frugal] life.|彼らは質素な暮らしをしている。
+futile|無駄な|a|It was [futile] to argue with him.|彼と議論しても無駄だった。
+genuine|純粋な|a|She showed [genuine] interest in my work.|彼女は私の仕事に心からの関心を示した。
+gullible|だまされやすい|a|Don't be so [gullible].|そんなにだまされやすくてはいけない。
+impartial|公平な|a|A judge must be [impartial].|裁判官は公平でなければならない。
+impeccable|申し分のない|a|Her English is [impeccable].|彼女の英語は申し分ない。
+inherent|本来備わっている|a|There are risks [inherent] in any business.|どんな事業にも本質的なリスクがある。
+intact|無傷の|a|The vase arrived [intact].|花瓶は無傷で届いた。
+intricate|複雑に入り組んだ|a|The carpet has an [intricate] pattern.|そのじゅうたんには入り組んだ模様がある。
+keen|熱心な|a|He is [keen] on learning Chinese.|彼は中国語の勉強に熱心だ。
+lavish|ぜいたくな|a|They held a [lavish] wedding party.|彼らはぜいたくな結婚披露宴を開いた。
+legitimate|合法的な|a|Is this a [legitimate] business?|これは合法的な事業ですか。
+lenient|寛大な|a|The judge gave him a [lenient] sentence.|裁判官は彼に寛大な判決を下した。
+mediocre|平凡な|a|The movie was [mediocre] at best.|その映画はせいぜい平凡な出来だった。
+mundane|ありふれた|a|He was tired of his [mundane] daily life.|彼は平凡な毎日の生活に飽きていた。
+negligible|無視できるほどの|a|The difference in price is [negligible].|値段の差はごくわずかだ。
+notorious|悪名高い|a|This road is [notorious] for traffic jams.|この道路は渋滞で悪名高い。
+novel|斬新な|a|She came up with a [novel] idea.|彼女は斬新なアイデアを思いついた。
+obscure|不明瞭な|a|The meaning of the poem is [obscure].|その詩の意味ははっきりしない。
+overt|公然の|a|There was [overt] hostility between them.|彼らの間にはあからさまな敵意があった。
+persistent|しつこい|a|I've had a [persistent] cough for a week.|1週間しつこいせきが続いている。
+pertinent|関連のある|a|Please ask only [pertinent] questions.|関連のある質問だけをしてください。
+pragmatic|実用主義の|a|We need a [pragmatic] approach to the problem.|その問題には現実的な取り組みが必要だ。
+precarious|不安定な|a|The ladder was in a [precarious] position.|はしごは不安定な状態で立っていた。
+profound|深遠な|a|The book had a [profound] effect on me.|その本は私に深い影響を与えた。
+proficient|熟達した|a|She is [proficient] in three languages.|彼女は3か国語に堪能だ。
+provisional|暫定的な|a|This is only a [provisional] schedule.|これは暫定的な予定にすぎない。
+redundant|余分な|a|Remove any [redundant] words from your essay.|作文から余分な言葉を取り除きなさい。
+resilient|回復力のある|a|Children are often very [resilient].|子どもはしばしばとても立ち直りが早い。
+robust|頑丈な|a|This bike has a [robust] frame.|この自転車のフレームは頑丈だ。
+scrupulous|良心的な|a|He is [scrupulous] about paying his debts.|彼は借金の返済にきちょうめんだ。
+skeptical|懐疑的な|a|I'm [skeptical] about his promise.|私は彼の約束に懐疑的だ。
+stringent|厳しい|a|The country has [stringent] gun laws.|その国は厳しい銃規制法をもっている。
+subtle|微妙な|a|There is a [subtle] difference between the two colors.|その2色には微妙な違いがある。
+superficial|表面的な|a|He has only a [superficial] knowledge of the subject.|彼はその分野について表面的な知識しかない。
+susceptible|影響を受けやすい|a|Young children are [susceptible] to infection.|幼い子どもは感染しやすい。
+tentative|仮の|a|We made a [tentative] plan to meet next week.|私たちは来週会う仮の約束をした。
+thorough|徹底的な|a|The police made a [thorough] search of the house.|警察はその家を徹底的に捜索した。
+trivial|ささいな|a|They argued over a [trivial] matter.|彼らはささいなことで口論した。
+unprecedented|前例のない|a|The company made [unprecedented] profits.|その会社は前例のない利益を上げた。
+versatile|多才な|a|She is a [versatile] actress.|彼女は多才な女優だ。
+vigorous|精力的な|a|Avoid [vigorous] exercise after meals.|食後の激しい運動は避けなさい。
+volatile|変わりやすい|a|The stock market is very [volatile].|株式市場はとても変動しやすい。
+accord|協定|n|The two countries signed a peace [accord].|両国は和平協定に調印した。
+affinity|親近感|n|I feel a strong [affinity] for this town.|私はこの町に強い親しみを感じる。
+ailment|持病|n|My grandfather has several minor [ailments].|祖父にはいくつか軽い持病がある。
+ally|同盟国|n|The United States is Japan's closest [ally].|アメリカは日本の最も緊密な同盟国だ。
+antidote|解毒剤|n|There is no [antidote] for this poison.|この毒には解毒剤がない。
+applause|拍手|n|The singer was greeted with loud [applause].|その歌手は大きな拍手で迎えられた。
+archive|記録保管所|n|The old letters are kept in the city [archives].|古い手紙は市の公文書館に保管されている。
+autonomy|自治|n|The region wants more [autonomy].|その地域はより大きな自治権を求めている。
+backlash|反発|n|The price increase caused a [backlash] from customers.|値上げは顧客の反発を招いた。
+benchmark|指標|n|This test is a [benchmark] for measuring progress.|このテストは進歩を測る指標だ。
+bias|偏見|n|The judge was accused of [bias].|その裁判官は偏っていると非難された。
+bribery|贈収賄|n|The mayor was arrested for [bribery].|市長は贈収賄で逮捕された。
+clutter|散らかったもの|n|My desk is covered in [clutter].|私の机はがらくたで散らかっている。
+collision|衝突|n|Two trains were involved in a [collision].|2本の列車が衝突事故を起こした。
+compromise|妥協|n|After hours of talks, they reached a [compromise].|何時間もの話し合いの末、彼らは妥協点に達した。
+connotation|言外の意味|n|The word "cheap" has a negative [connotation].|「チープ」という語には否定的な含みがある。
+contempt|軽蔑|n|She looked at him with [contempt].|彼女は軽蔑の目で彼を見た。
+conviction|確信|n|He spoke with great [conviction].|彼は強い確信をもって話した。
+defect|欠陥|n|The cars were recalled because of a [defect].|欠陥のためにその車はリコールされた。
+diagnosis|診断|n|The doctor made a [diagnosis] of pneumonia.|医師は肺炎と診断した。
+disparity|格差|n|There is a huge [disparity] between rich and poor.|貧富の間には大きな格差がある。
+dissent|異議|n|There was no [dissent] from the plan.|その計画に異議はなかった。
+dividend|配当|n|The company pays a [dividend] to its shareholders.|その会社は株主に配当を支払う。
+empathy|共感|n|Good nurses have [empathy] for their patients.|よい看護師は患者に共感する力がある。
+entity|実体|n|The two companies are now separate [entities].|その2社は今では別々の組織だ。
+eviction|立ち退き|n|The family faced [eviction] from their apartment.|その家族はアパートからの立ち退きを迫られた。
+excerpt|抜粋|n|She read an [excerpt] from her new novel.|彼女は新作小説の一節を朗読した。
+exodus|大量脱出|n|The war caused a mass [exodus] of refugees.|戦争で難民が大量に国外へ逃れた。
+fallacy|誤った考え|n|It is a [fallacy] that money brings happiness.|お金が幸福をもたらすというのは誤った考えだ。
+famine|飢饉|n|Millions died in the [famine].|その飢饉で何百万人もが亡くなった。
+fluency|流暢さ|n|Her [fluency] in English impressed everyone.|彼女の流暢な英語に皆が感心した。
+hierarchy|階層制|n|There is a strict [hierarchy] in the company.|その会社には厳格な上下関係がある。
+homage|敬意|n|The film pays [homage] to the great director.|その映画は偉大な監督に敬意を表している。
+influx|流入|n|The town saw a sudden [influx] of tourists.|町には観光客が急に押し寄せた。
+inmate|受刑者|n|The prison holds 500 [inmates].|その刑務所には500人の受刑者がいる。
+intake|摂取量|n|You should reduce your salt [intake].|塩分の摂取量を減らしたほうがいい。
+liability|法的責任|n|The company denied [liability] for the accident.|会社はその事故の法的責任を否定した。
+malnutrition|栄養失調|n|Many children suffer from [malnutrition].|多くの子どもたちが栄養失調に苦しんでいる。
+mortality|死亡率|n|Infant [mortality] has fallen sharply.|乳児死亡率は大きく低下した。
+nostalgia|郷愁|n|The song filled me with [nostalgia].|その歌を聞いて懐かしさで胸がいっぱいになった。
+offspring|子孫|n|Animals protect their [offspring].|動物は子を守る。
+ordeal|試練|n|Being lost in the mountains was a terrible [ordeal].|山で道に迷ったのはひどい試練だった。
+pedestrian|歩行者|n|This street is for [pedestrians] only.|この通りは歩行者専用だ。
+plight|窮状|n|The report describes the [plight] of refugees.|その報告書は難民の窮状を伝えている。
+proponent|支持者|n|He is a leading [proponent] of free trade.|彼は自由貿易の主要な支持者だ。
+refund|払い戻し|n|I asked for a [refund] on the broken camera.|私は壊れたカメラの返金を求めた。
+residue|残留物|n|Wash vegetables to remove chemical [residue].|化学物質の残留物を取り除くため野菜を洗いなさい。
+scheme|たくらみ|n|They were caught in a [scheme] to cheat investors.|彼らは投資家をだますたくらみで捕まった。
+stance|立場|n|What is your [stance] on this issue?|この問題についてのあなたの立場はどうですか。
+stigma|汚名|n|There is still a [stigma] attached to mental illness.|心の病にはいまだに偏見がつきまとう。
+tenant|借家人|n|The [tenants] complained about the noise.|住人たちが騒音について苦情を言った。
+trait|特性|n|Honesty is one of his best [traits].|正直さは彼の最もよい特性の1つだ。
+vigilance|警戒|n|The police asked for [vigilance] during the holiday.|警察は休暇中の警戒を呼びかけた。
+allude|ほのめかす|v|She [alluded] to her plans to retire.|彼女は引退の意向をほのめかした。
+bolster|強化する|v|The win [bolstered] the team's confidence.|その勝利でチームの自信が強まった。
+compel|強いる|v|The rain [compelled] us to stay indoors.|雨のため私たちは屋内にいるしかなかった。
+comprise|構成する|v|The team is [comprised] of ten players.|そのチームは10人の選手で構成されている。
+condone|大目に見る|v|We cannot [condone] violence of any kind.|いかなる暴力も容認できない。
+corroborate|裏付ける|v|The evidence [corroborated] her story.|その証拠が彼女の話を裏付けた。
+culminate|最高潮に達する|v|The festival [culminated] in a fireworks display.|祭りは花火大会で最高潮に達した。
+debilitate|衰弱させる|v|The long illness [debilitated] him.|長い病気で彼は衰弱した。
+delegate|委任する|v|A good manager knows how to [delegate] work.|よい管理者は仕事の任せ方を知っている。
+deter|阻止する|v|High prices [deter] many people from buying houses.|価格の高さで多くの人が家を買うのを思いとどまる。
+disperse|分散させる|v|The police [dispersed] the crowd.|警察は群衆を解散させた。
+dwindle|次第に減少する|v|The number of students has [dwindled] to 20.|生徒数は20人にまで減ってしまった。
+elicit|引き出す|v|The question [elicited] a strong response.|その質問は強い反応を引き出した。
+encompass|包含する|v|The park [encompasses] 100 hectares of forest.|その公園は100ヘクタールの森林を含む。
+enrich|豊かにする|v|Reading [enriches] our lives.|読書は私たちの人生を豊かにする。
+exacerbate|悪化させる|v|The heat [exacerbated] the water shortage.|暑さが水不足を悪化させた。
+exert|行使する|v|Parents [exert] a strong influence on their children.|親は子どもに強い影響を及ぼす。
+flourish|栄える|v|Art [flourished] during this period.|この時代に芸術が栄えた。
+fortify|要塞化する|v|The town was [fortified] with high walls.|町は高い城壁で守りを固められていた。
+harness|（自然の力を）利用する|v|We should [harness] the power of the wind.|風の力を利用すべきだ。
+hoard|買いだめする|v|People began [hoarding] food before the storm.|嵐の前に人々は食料を買いだめし始めた。
+inundate|殺到させる|v|We were [inundated] with complaints.|私たちのもとに苦情が殺到した。
+mediate|仲介する|v|The UN tried to [mediate] between the two sides.|国連は双方の仲介を試みた。
+outlaw|非合法化する|v|The government [outlawed] the sale of guns.|政府は銃の販売を禁止した。
+plead|嘆願する|v|She [pleaded] with him to stay.|彼女は彼に留まってくれるよう懇願した。
+refute|反論する|v|He [refuted] the claims made against him.|彼は自分に対する主張に反論した。
+reinforce|補強する|v|The bridge was [reinforced] with steel.|その橋は鋼鉄で補強された。
+rejuvenate|若返らせる|v|A holiday will [rejuvenate] you.|休暇をとれば元気を取り戻せるだろう。
+remit|送金する|v|Many workers [remit] money to their families abroad.|多くの労働者が国外の家族に送金している。
+scrap|（計画などを）中止する|v|The plan was [scrapped] due to a lack of money.|その計画は資金不足のため中止された。
+shun|避ける|v|He [shuns] publicity.|彼は人目を避けている。
+stagnate|停滞する|v|The economy has [stagnated] for years.|経済は何年も停滞している。
+streamline|合理化する|v|The company [streamlined] its production process.|その会社は生産工程を合理化した。
+subdue|抑え込む|v|The police [subdued] the attacker.|警察は襲撃者を取り押さえた。
+thwart|くじく|v|Bad weather [thwarted] our plans.|悪天候で私たちの計画は台無しになった。
+wane|衰える|v|His popularity began to [wane].|彼の人気は衰え始めた。
+austere|質素な|a|The monks live an [austere] life.|僧侶たちは質素な生活を送っている。
+bleak|（見通しが）暗い|a|The future looks [bleak] for the company.|その会社の将来は暗いように見える。
+brisk|きびきびした|a|We took a [brisk] walk in the park.|私たちは公園を早足で散歩した。
+cordial|心からの|a|We received a [cordial] welcome.|私たちは心からの歓迎を受けた。
+covert|秘密の|a|The army carried out a [covert] operation.|軍は秘密作戦を実行した。
+dormant|休止中の|a|The volcano has been [dormant] for 300 years.|その火山は300年間休止している。
+erratic|不規則な|a|His behavior has become [erratic].|彼の行動はでたらめになってきた。
+exorbitant|法外な|a|The hotel charges [exorbitant] prices.|そのホテルは法外な料金を取る。
+frantic|半狂乱の|a|She made a [frantic] search for her lost child.|彼女は必死になって迷子の子どもを捜した。
+hectic|てんてこまいの|a|I had a [hectic] day at work.|今日は仕事でてんてこまいの一日だった。
+immaculate|汚れのない|a|Her room is always [immaculate].|彼女の部屋はいつもきれいに片付いている。
+indigenous|先住の|a|The [indigenous] people have lived here for centuries.|先住民は何世紀もここに暮らしてきた。
+insatiable|飽くなき|a|He has an [insatiable] desire for knowledge.|彼には飽くなき知識欲がある。
+lethal|致命的な|a|The snake's bite can be [lethal].|そのヘビにかまれると命にかかわることがある。
+meager|わずかな|a|They lived on a [meager] income.|彼らはわずかな収入で暮らしていた。
+opaque|不透明な|a|The decision-making process was [opaque].|意思決定の過程は不透明だった。
+prolific|多作の|a|She is a [prolific] writer of mystery novels.|彼女はミステリー小説の多作な作家だ。
+rampant|はびこる|a|Corruption is [rampant] in that country.|その国では汚職がはびこっている。
+serene|穏やかな|a|The lake looked [serene] in the morning light.|朝の光の中で湖は穏やかに見えた。
+sluggish|不振な|a|Sales have been [sluggish] this year.|今年は売り上げが振るわない。
+tangible|実体のある|a|We need [tangible] results.|目に見える成果が必要だ。
+vivid|鮮やかな|a|I have a [vivid] memory of that day.|私はあの日のことを鮮明に覚えている。
+wary|警戒した|a|Be [wary] of strangers who offer you gifts.|贈り物をくれる見知らぬ人には用心しなさい。
+adversely|不利に|adv|The bad weather [adversely] affected sales.|悪天候が売り上げに悪影響を与えた。
+conversely|逆に|adv|Some people like summer; [conversely], others prefer winter.|夏が好きな人もいれば、逆に冬を好む人もいる。
+intermittently|断続的に|adv|It rained [intermittently] all day.|一日中断続的に雨が降った。
+profoundly|深く|adv|I was [profoundly] moved by the film.|私はその映画に深く感動した。
+sparingly|控えめに|adv|Use this spice [sparingly].|このスパイスは控えめに使いなさい。
+tentatively|仮に|adv|The meeting is [tentatively] scheduled for Friday.|会議は仮に金曜日に予定されている。
+`;
+</script>
+<script>
+// ご褒美演出: 記憶ずみ単語が全体の5%増えるごとに、オリジナルキャラ「天城キラ」が褒めてくれる
+// {n} = 記憶ずみ単語数、{total} = 全単語数 に置き換わります
+window.PRAISE = {
+  name: '天城 キラ',
+  lines: [
+    'ふっ……もう{n}語も覚えたのか。気づいてないだろうけど、君の努力、俺はずっと見ていたよ。',
+    '君が単語をひとつ覚えるたびに、俺の心のページには君の名前がひとつ刻まれていくんだ。',
+    'おかしいな……単語より先に、俺の心が「記憶ずみ」にされてしまったみたいだ。',
+    '知ってるか？ 君が単語を覚えた夜は、空の星がひとつ増えるんだ。今夜の空は、もう君の星でいっぱいだよ。',
+    '4分の1到達。君の瞳は、どんな辞書にも載っていない輝きをしている。英英辞典にもだ。',
+    '君の集中力に、俺の鼓動がずっと accelerate しっぱなしなんだ。……責任、とってくれるよな？',
+    'エビングハウスも曲線を描き直すだろうさ。だって、君を忘れることなんて誰にもできないんだから。',
+    '少し休んでもいいんだよ……なんて言うと思った？ 君なら、まだ行ける。大丈夫、俺がずっと隣にいる。',
+    '君の努力が尊すぎて、俺の辞書の "perfect" の欄には、今日から君の写真しか載せないことにした。',
+    '半分到達だ。……いや、違うな。君はとっくに俺の心を100%攻略しているよ。',
+    '雨の日も、眠い夜も、君は単語と向き合った。その横顔を、俺は世界遺産に推薦しようと思う。',
+    '6割を覚えた君へ。この薔薇は{n}本ある。数えなくていい。全部、君のものだ。',
+    '君がページをめくるあの音は、どんなオーケストラよりも俺の心を震わせるんだ。アンコールを頼む。',
+    '英検の試験官に伝えておいてくれ。「覚悟しておけ、この子は俺が世界一誇りに思う努力家だ」と。',
+    '4分の3到達……君が眩しすぎて、サングラスを3枚重ねても前が見えないんだ。どうしてくれる。',
+    'もし努力に重さがあるのなら、君はもう地球の自転を変えている。今日の1日が少し長かったのは、君のせいだ。',
+    '君が覚えた単語の数だけ、俺は君に恋をしている。数えてみたら……今、{n}回目だ。',
+    'もうすぐ頂上だ。でも約束してくれ。頂上に着いても、俺のことだけは「記憶ずみフォルダ」にしまわないで……毎日思い出してほしいんだ。',
+    '宇宙が生まれて138億年。君ほど "diligent" という単語が似合う存在は、まだ一度も現れていない。',
+    '全{total}語、制覇。……言葉が見つからない。君に教わった{total}語をぜんぶ使っても、この気持ちは表しきれないんだ。合格の日、迎えに行くよ。'
+  ]
+};
+
+// キャラのイラスト（オリジナルのSVG）。wink=true でウインク顔
+window.praiseSVG = function (wink) {
+  const eye = (cx, flip) => wink && flip
+    ? `<path d="M${cx - 13},108 Q${cx},100 ${cx + 13},108" stroke="#3a2a55" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : `<path d="M${cx - 14},106 Q${cx},93 ${cx + 14},104 Q${cx + 12},118 ${cx},119 Q${cx - 12},118 ${cx - 14},106Z" fill="#fff"/>
+       <ellipse cx="${cx}" cy="109" rx="8.5" ry="10" fill="url(#iris)"/>
+       <ellipse cx="${cx}" cy="111" rx="4" ry="5" fill="#2a1840"/>
+       <circle cx="${cx - 3}" cy="104" r="3.2" fill="#fff"/><circle cx="${cx + 3.5}" cy="114" r="1.5" fill="#fff"/>
+       <path d="M${cx - 15},105 Q${cx},90 ${cx + 15},102" stroke="#2a1d3d" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  return `
+<svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" class="praise-svg">
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff6c9"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></radialGradient>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1ff"/><stop offset="1" stop-color="#a9a1e6"/></linearGradient>
+    <linearGradient id="iris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3fb8"/><stop offset="1" stop-color="#c79bff"/></linearGradient>
+  </defs>
+  <circle cx="100" cy="110" r="100" fill="url(#glow)"/>
+  <!-- 体 -->
+  <path d="M30,250 Q36,195 78,182 L100,200 L122,182 Q164,195 170,250Z" fill="#1f2340"/>
+  <path d="M84,178 L100,214 L116,178 L110,172 L100,186 L90,172Z" fill="#fff"/>
+  <path d="M97,190 L103,190 L106,226 L100,234 L94,226Z" fill="#8a1c3a"/>
+  <rect x="88" y="150" width="24" height="30" fill="#f6dccd"/>
+  <!-- 後ろ髪 -->
+  <path d="M46,100 Q40,40 100,30 Q160,40 154,100 L160,150 L140,128 L138,160 L120,138 L100,150 L80,138 L62,160 L60,128 L40,150Z" fill="url(#hair)"/>
+  <!-- 顔 -->
+  <path d="M62,92 Q62,60 100,56 Q138,60 138,92 Q138,135 100,162 Q62,135 62,92Z" fill="#ffeadf"/>
+  <ellipse cx="78" cy="127" rx="9" ry="4" fill="#ff9fb0" opacity=".45"/>
+  <ellipse cx="122" cy="127" rx="9" ry="4" fill="#ff9fb0" opacity=".45"/>
+  ${eye(81, false)}${eye(119, true)}
+  <path d="M68,90 Q80,84 92,89" stroke="#8c84c9" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M108,89 Q120,84 132,90" stroke="#8c84c9" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M101,118 L98,130 L102,131" stroke="#e0b4a4" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <path d="M91,142 Q100,147 111,140" stroke="#c0596b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <!-- 前髪 -->
+  <path d="M52,96 Q50,42 100,36 Q150,42 148,96 L138,72 L130,100 L120,66 L108,92 L100,62 L88,96 L80,64 L70,98 L62,74Z" fill="url(#hair)"/>
+  <path d="M100,38 Q112,22 130,24 Q116,28 112,40Z" fill="#f4f1ff"/>
+  <!-- 薔薇 -->
+  <g transform="translate(150,206)">
+    <path d="M-2,8 L-14,40" stroke="#2f7d3a" stroke-width="3"/>
+    <path d="M-8,24 Q-20,18 -22,26 Q-14,30 -8,24Z" fill="#3e9a4b"/>
+    <circle r="12" fill="#d61f4c"/><path d="M-6,-2 Q0,-9 6,-2 Q2,4 -3,1 Q-1,-3 3,-1" stroke="#8d0f2f" stroke-width="1.6" fill="none"/>
+  </g>
+  <!-- きらめき -->
+  <g fill="#fff6a8">
+    <path d="M30,50 l3,9 9,3 -9,3 -3,9 -3,-9 -9,-3 9,-3Z"/>
+    <path d="M170,60 l2,6 6,2 -6,2 -2,6 -2,-6 -6,-2 6,-2Z"/>
+    <path d="M160,150 l2.5,7 7,2.5 -7,2.5 -2.5,7 -2.5,-7 -7,-2.5 7,-2.5Z"/>
+  </g>
+</svg>`;
+};
+</script>
+<script>
+// ===== 設定値 =====
+const MIN = 60 * 1000, DAY = 24 * 60 * MIN;
+// 忘却曲線にもとづく復習間隔（連続正答数 → 次の出題まで）
+//   0回（間違えた直後）: 10分後 … 記憶が最も急に落ちる最初の約20分以内にもう一度
+//   1回連続正答: 翌日      … 1日後に保持率が大きく下がるため
+//   2回連続正答: 1週間後   … 1週間後に思い出せれば長期記憶に入ったとみなす
+//   3回連続正答: 記憶ずみ単語へ（以後出題しない）
+const MASTER_STREAK = 3;
+const LEVELS = [];  // 単語データの「#級」の並び順から作る
+const STORE_KEY = 'eitango_v1';
+
+// ===== 単語データの読み込み =====
+const WORDS = [];
+(() => {
+  let level = '';
+  for (const raw of WORD_DATA.split('\n')) {
+    const line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith('#')) { level = line.slice(1); LEVELS.push(level); continue; }
+    const [en, ja, pos, exEn = '', exJa = ''] = line.split('|');
+    WORDS.push({ en, ja, pos, level, exEn, exJa });
+  }
+})();
+const WORD_MAP = Object.fromEntries(WORDS.map(w => [w.en, w]));
+
+// ===== 保存データ =====
+function defaultState() {
+  return { items: {}, settings: { newPerDay: 20, levels: LEVELS.slice() }, daily: { date: '', newCount: 0 }, log: { date: '', answered: 0, correct: 0 }, praised: 0,
+    total: { answered: 0, correct: 0 }, days: { last: '', streak: 0, count: 0 }, savedAt: 0 };
+}
+let S = load();
+function normalize(s) {
+  const st = Object.assign(defaultState(), s);
+  st.settings.levels = st.settings.levels.filter(l => LEVELS.includes(l));
+  if (!st.settings.levels.length) st.settings.levels = LEVELS.slice();
+  return st;
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (s && s.items) return normalize(s);
+  } catch (e) {}
+  return defaultState();
+}
+function saveLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { S.savedAt = Date.now(); saveLocal(); pushCloud(); }
+
+// ===== アカウントへの自動保存 =====
+// 埋め込み表示ではブラウザ内の保存（localStorage）が日をまたいで消えることがあるため、
+// Claudeにサインインして開いている場合は、本人だけが読める場所に学習記録を保存する。
+let cloudRef = null, cloudState = 'local', cloudBusy = false, cloudAgain = false;
+async function initCloud() {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const ref = db.doc('data/users/' + id + '/state');
+    const snap = await ref.get();
+    cloudRef = ref;
+    const body = snap.exists ? snap.data() : null;
+    const remote = body && typeof body.json === 'string' ? JSON.parse(body.json) : null;
+    if (remote && remote.items && (remote.savedAt || 0) > (S.savedAt || 0)) {
+      S = normalize(remote); saveLocal();
+      if (currentView !== 'quiz') show(currentView);
+    } else if (Object.keys(S.items).length) {
+      await pushCloud();
+    }
+    if (cloudRef) cloudState = 'cloud';
+    if (currentView === 'home' || currentView === 'settings') show(currentView);
+  } catch (e) { cloudRef = null; }
+}
+async function pushCloud() {
+  if (!cloudRef) return;
+  if (cloudBusy) { cloudAgain = true; return; }
+  cloudBusy = true;
+  try {
+    await cloudRef.set({ json: JSON.stringify(S), savedAt: S.savedAt });
+  } catch (e) {
+    if (e && (e.code === 'invalid_argument' || e.code === 'revoked' || e.code === 'not_granted')) { cloudRef = null; cloudState = 'local'; }
+    else cloudAgain = true;  // 一時的な失敗は次の保存でやり直す
+  }
+  cloudBusy = false;
+  if (cloudAgain && cloudRef) { cloudAgain = false; setTimeout(pushCloud, 1500); }
+}
+function storageNote() {
+  return cloudState === 'cloud'
+    ? '☁️ 学習記録はClaudeのアカウントに自動保存されています。日付が変わっても、別の端末で開いても続きから学習できます。'
+    : '📱 学習記録はこの端末のブラウザに保存されています。消えてしまう場合に備えて、設定の「引き継ぎコード」でときどきバックアップしてください。';
+}
+
+// 連続学習日数（解答した日をカウント）
+function markStudyDay() {
+  const t = todayStr(), d = S.days;
+  if (d.last === t) return;
+  const y = todayStr(startOfDay(Date.now()) - 12 * 60 * MIN);  // 前日
+  d.streak = d.last === y ? d.streak + 1 : 1;
+  d.count++; d.last = t;
+}
+function todayStr(t = Date.now()) { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+function startOfDay(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function rollDay() {
+  const t = todayStr();
+  if (S.daily.date !== t) S.daily = { date: t, newCount: 0 };
+  if (S.log.date !== t) S.log = { date: t, answered: 0, correct: 0 };
+}
+
+// 次の出題時刻: 分単位の間隔はそのまま、日単位の間隔は「その日の0時」を基準にする
+function nextDue(streak, now) {
+  if (streak === 0) return now + 10 * MIN;
+  if (streak === 1) return startOfDay(now) + 1 * DAY;
+  return startOfDay(now) + 7 * DAY;
+}
+
+// ===== 出題の選び方 =====
+function learningList() { return Object.entries(S.items).filter(([en, it]) => !it.mastered && WORD_MAP[en]).map(([en, it]) => ({ en, ...it })); }
+function masteredList() { return Object.entries(S.items).filter(([en, it]) => it.mastered && WORD_MAP[en]).map(([en, it]) => ({ en, ...it })); }
+function dueList(now = Date.now()) { return learningList().filter(it => it.due <= now && WORD_MAP[it.en]).sort((a, b) => a.due - b.due); }
+function newPool() { return WORDS.filter(w => !S.items[w.en] && S.settings.levels.includes(w.level)); }
+function newLeftToday() { rollDay(); return Math.max(0, S.settings.newPerDay - S.daily.newCount); }
+
+let lastAsked = null;
+function pickNext() {
+  const now = Date.now();
+  // 1) 復習時刻が来た単語（直前と同じ単語はなるべく避ける）
+  const due = dueList(now);
+  const d = due.find(it => it.en !== lastAsked) || due[0];
+  if (d) return { en: d.en, isNew: false };
+  // 2) 今日の新出単語（易しい級から順に）
+  if (newLeftToday() > 0) {
+    const pool = newPool();
+    if (pool.length) {
+      const firstLevel = pool[0].level;
+      const same = pool.filter(w => w.level === firstLevel);
+      return { en: same[Math.floor(Math.random() * same.length)].en, isNew: true };
+    }
+  }
+  return null;
+}
+
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+// 4択の誤答肢: 同じ品詞・近い級から、意味が重ならない3語
+function makeChoices(word) {
+  const li = LEVELS.indexOf(word.level);
+  const used = new Set([word.ja, word.en]);
+  let cands = shuffle(WORDS.filter(w => w.en !== word.en && w.pos === word.pos && Math.abs(LEVELS.indexOf(w.level) - li) <= 1));
+  if (cands.length < 3) cands = cands.concat(shuffle(WORDS.filter(w => w.en !== word.en && w.pos === word.pos)));
+  if (cands.length < 3) cands = cands.concat(shuffle(WORDS.filter(w => w.en !== word.en)));
+  const picks = [];
+  for (const c of cands) {
+    if (used.has(c.ja) || used.has(c.en)) continue;
+    used.add(c.ja); used.add(c.en); picks.push(c);
+    if (picks.length === 3) break;
+  }
+  return shuffle([word, ...picks]);
+}
+
+// ===== 画面 =====
+const app = document.getElementById('app');
+let current = null;
+
+let currentView = 'home';
+function show(view) {
+  rollDay();
+  currentView = view;
+  if (view === 'home') renderHome();
+  else if (view === 'quiz') nextQuestion();
+  else if (view === 'learning') renderLearning();
+  else if (view === 'missed') renderMissed();
+  else if (view === 'gallery') renderGallery();
+  else if (view === 'mastered') renderMastered();
+  else if (view === 'settings') renderSettings();
+  window.scrollTo(0, 0);
+}
+
+function renderHome() {
+  const learning = learningList().length, mastered = masteredList().length;
+  const due = dueList().length, newLeft = Math.min(newLeftToday(), newPool().length);
+  const acc = S.log.answered ? Math.round(S.log.correct / S.log.answered * 100) + '%' : '-';
+  app.innerHTML = `
+    <div class="card">
+      <h2>今日の学習</h2>
+      <div class="stats">
+        <div class="stat"><b>${due}</b><span>復習する単語</span></div>
+        <div class="stat"><b>${newLeft}</b><span>今日の新しい単語（残り）</span></div>
+        <div class="stat"><b>${S.log.answered}</b><span>今日の解答数</span></div>
+        <div class="stat"><b>${acc}</b><span>今日の正答率</span></div>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn" onclick="show('quiz')">${due + newLeft > 0 ? '学習をはじめる' : '今日の分は完了'}</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>全体の進み具合</h2>
+      <div class="progress"><div style="width:${mastered / WORDS.length * 100}%"></div></div>
+      <div class="stats">
+        <div class="stat"><b>${learning}</b><span>学習中</span></div>
+        <div class="stat"><b>${mastered}</b><span>記憶ずみ（全${WORDS.length}語）</span></div>
+        <div class="stat"><b>${S.days.streak && (S.days.last === todayStr() || S.days.last === todayStr(startOfDay(Date.now()) - 12 * 60 * MIN)) ? S.days.streak : 0}日</b><span>連続学習（のべ${S.days.count}日）</span></div>
+        <div class="stat"><b>${S.total.answered}</b><span>これまでの解答数（正答率 ${S.total.answered ? Math.round(S.total.correct / S.total.answered * 100) + '%' : '-'}）</span></div>
+      </div>
+    </div>
+    <p class="note">${storageNote()}</p>
+    ${rewardCard()}
+    <p class="note">3回続けて正解した単語は「記憶ずみ単語」に移り、以後は出題されません。間違えた単語は10分後 → 翌日 → 1週間後のタイミングで出題され、3回続けて正解するまで続きます。</p>`;
+}
+
+function nextQuestion() {
+  const next = pickNext();
+  if (!next) return renderDone();
+  const word = WORD_MAP[next.en];
+  const it = S.items[next.en];
+  // 出題方向: 新出はランダム、以後は前回と逆向き（英→日 / 日→英 を交互に）
+  const dir = it ? (it.lastDir === 'ej' ? 'je' : 'ej') : (Math.random() < .5 ? 'ej' : 'je');
+  current = { word, dir, isNew: next.isNew, choices: makeChoices(word), answered: false };
+  lastAsked = word.en;
+  renderQuestion();
+}
+
+function streakDots(n) { return '●'.repeat(n) + '○'.repeat(MASTER_STREAK - n); }
+
+function renderQuestion() {
+  const { word, dir, isNew, choices } = current;
+  const it = S.items[word.en];
+  const streak = it ? it.streak : 0;
+  const remain = dueList().length + Math.min(newLeftToday(), newPool().length);
+  const prompt = dir === 'ej' ? word.en : word.ja;
+  app.innerHTML = `
+    <div class="card">
+      <div class="prompt-label">${dir === 'ej' ? '英語 → 日本語' : '日本語 → 英語'}　${isNew ? '🆕 新しい単語' : '🔁 復習'}　（残り ${remain}）</div>
+      <div class="prompt ${dir === 'je' ? 'ja' : ''}">${prompt}${dir === 'ej' ? ` <button class="speak" onclick="speak('${word.en}')" aria-label="発音">🔊</button>` : ''}</div>
+      <div class="meta">${word.level}　連続正答 <span class="dots">${streakDots(streak)}</span></div>
+      <div class="choices">
+        ${choices.map((c, i) => `<button class="choice" data-i="${i}" onclick="answer(${i})">${i + 1}. ${dir === 'ej' ? c.ja : c.en}</button>`).join('')}
+      </div>
+      <div id="fb"></div>
+      <div id="knowWrap" style="margin-top:12px"><button class="btn sub" onclick="masterNow()">✅ 完全に覚えている（記憶ずみへ移す）</button></div>
+    </div>
+    <button class="btn sub" onclick="show('home')">中断してホームへ</button>`;
+  if (dir === 'ej') speak(word.en);
+}
+
+function answer(i) {
+  if (current.answered) return;
+  current.answered = true;
+  const { word, dir, choices, isNew } = current;
+  const ok = choices[i].en === word.en;
+  const now = Date.now();
+  const it = S.items[word.en] || { streak: 0, correct: 0, wrong: 0, firstSeen: now };
+  if (isNew) S.daily.newCount++;
+  S.log.answered++; S.total.answered++; markStudyDay();
+  it.lastDir = dir; it.lastSeen = now;
+  let msg;
+  if (ok) {
+    S.log.correct++; S.total.correct++;
+    it.correct++; it.streak++;
+    if (it.streak >= MASTER_STREAK) {
+      it.mastered = true; it.masteredAt = now; it.due = null;
+      msg = `⭕ 正解！ 3回連続正解したので「記憶ずみ単語」に移動しました 🎉`;
+    } else {
+      it.due = nextDue(it.streak, now);
+      msg = `⭕ 正解！ 次は${it.streak === 1 ? '明日' : '1週間後'}に出題します`;
+    }
+  } else {
+    it.wrong++; it.streak = 0;
+    it.due = nextDue(0, now);
+    msg = `❌ 不正解。正解は「${dir === 'ej' ? word.ja : word.en}」。10分後にもう一度出題します`;
+  }
+  S.items[word.en] = it;
+  save();
+  if (it.mastered) setTimeout(checkPraise, 700);
+  document.querySelectorAll('.choice').forEach((b, j) => {
+    b.disabled = true;
+    if (choices[j].en === word.en) b.classList.add('correct');
+    else if (j === i) b.classList.add('wrong');
+  });
+  document.getElementById('fb').innerHTML = `
+    <div class="feedback ${ok ? 'ok' : 'ng'}">${msg}<br>
+      <span style="color:var(--text)"><b>${word.en}</b> <button class="speak" onclick="speak('${word.en}')">🔊</button>　${word.ja}　<span class="dots">${streakDots(Math.min(it.streak, MASTER_STREAK))}</span></span>
+    </div>
+    ${ok && word.exJa ? `
+    <div class="example">
+      <div class="ex-label">📝 例文（日本語 → 英語）　この文を英語で言えるか考えてみましょう</div>
+      <div class="ex-ja">${word.exJa}</div>
+      <div id="exEn"><button class="btn sub small" style="margin-top:10px" onclick="showExample()">英語の例文を見る</button></div>
+    </div>` : ''}
+    <div style="margin-top:12px"><button class="btn" id="nextBtn" onclick="nextQuestion()">次へ</button></div>`;
+  document.getElementById('nextBtn').focus();
+}
+
+// 例文（英語）を表示する。[ ] で囲んだ見出し語を強調
+function showExample() {
+  const w = current.word;
+  document.getElementById('exEn').innerHTML = `<div class="ex-en">${w.exEn.replace(/\[(.+?)\]/g, '<mark>$1</mark>')} <button class="speak" onclick="speak(current.word.exEn.replace(/[\\[\\]]/g, ''))" aria-label="例文の発音">🔊</button></div>`;
+  speak(w.exEn.replace(/[\[\]]/g, ''));
+}
+
+function renderDone() {
+  const now = Date.now();
+  const soon = learningList().filter(it => it.due > now && it.due - now <= 15 * MIN).sort((a, b) => a.due - b.due);
+  if (soon.length) {
+    const mins = Math.max(1, Math.ceil((soon[0].due - now) / MIN));
+    app.innerHTML = `
+      <div class="card">
+        <h2>少し待ってから復習</h2>
+        <p>間違えた単語が ${soon.length} 語あります。約${mins}分後に復習するのが効果的です。</p>
+        <p class="note">時間をおいて思い出すほうが記憶に残りやすいため、10分あけています。待てない場合は今すぐ復習もできます。</p>
+        <button class="btn" onclick="reviewNow()">今すぐ復習する</button>
+        <button class="btn sub" onclick="show('home')">ホームへ</button>
+      </div>`;
+    return;
+  }
+  const tomorrow = learningList().filter(it => it.due < startOfDay(now) + 2 * DAY).length;
+  app.innerHTML = `
+    <div class="card">
+      <h2>🎉 今日の学習は完了です</h2>
+      <p>明日の復習予定: ${tomorrow} 語</p>
+      <p class="note">もっと進めたい場合は、新しい単語を追加で出題できます（設定の「1日の新しい単語の数」でも変えられます）。</p>
+      ${newPool().length ? `<button class="btn" onclick="moreNew()">新しい単語をあと10語</button>` : ''}
+      <button class="btn sub" onclick="show('home')">ホームへ</button>
+    </div>`;
+}
+function reviewNow() {
+  const now = Date.now();
+  learningList().filter(it => it.due > now && it.due - now <= 15 * MIN).forEach(it => S.items[it.en].due = now);
+  save(); nextQuestion();
+}
+function moreNew() { S.daily.newCount = Math.max(0, S.daily.newCount - 10); save(); nextQuestion(); }
+
+function fmtDue(t) {
+  if (!t) return '-';
+  const now = Date.now();
+  if (t <= now) return '今';
+  if (t - now < DAY && todayStr(t) === todayStr(now)) return `${Math.ceil((t - now) / MIN)}分後`;
+  const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+// 間違えたことのある単語（記憶ずみになった語も含む）。ミスの多い順
+function renderMissed() {
+  const list = Object.entries(S.items).filter(([en, it]) => it.wrong > 0 && WORD_MAP[en])
+    .map(([en, it]) => ({ en, ...it })).sort((a, b) => b.wrong - a.wrong || b.lastSeen - a.lastSeen);
+  app.innerHTML = `
+    <div class="card">
+      <h2>❌ 間違えたことのある単語（${list.length}語）</h2>
+      ${list.length ? `<table><tr><th>単語</th><th>意味</th><th>ミス</th><th>いまの状態</th></tr>
+        ${list.map(it => { const w = WORD_MAP[it.en]; return `<tr><td>${it.en} <button class="speak" style="font-size:14px" onclick="speak('${it.en}')">🔊</button></td><td>${w.ja}</td><td>${it.wrong}回</td><td>${it.mastered ? '📁 記憶ずみ' : `<span class="dots">${streakDots(it.streak)}</span><br><span class="note">次回 ${fmtDue(it.due)}</span>`}</td></tr>`; }).join('')}
+      </table>` : '<p class="note">まだありません。一度でも間違えた単語がここに並びます。</p>'}
+    </div>`;
+}
+
+// ===== ご褒美（5%ごとに褒めてもらえる） =====
+const STEPS = 20;
+function stepThreshold(k) { return Math.ceil(WORDS.length * k / STEPS); }
+function reachedStep() { const m = masteredList().length; let k = 0; while (k < STEPS && m >= stepThreshold(k + 1)) k++; return k; }
+function praiseText(k) {
+  return PRAISE.lines[k - 1].replace(/\{n\}/g, stepThreshold(k)).replace(/\{total\}/g, WORDS.length);
+}
+function checkPraise() {
+  const k = reachedStep();
+  if (k > (S.praised || 0)) { S.praised = k; save(); showPraise(k); }
+}
+function rewardCard() {
+  const k = reachedStep(), m = masteredList().length;
+  if (k >= STEPS) return `<div class="card"><h2>🌹 ${PRAISE.name}からのご褒美</h2><p>全${STEPS}段階のセリフをすべて解放しました！</p><button class="btn sub" onclick="show('gallery')">セリフ集を見る</button></div>`;
+  const prev = k ? stepThreshold(k) : 0, next = stepThreshold(k + 1);
+  return `<div class="card">
+    <h2>🌹 ${PRAISE.name}からのご褒美</h2>
+    <div>記憶ずみ単語が <b>${(k + 1) * 5}%（${next}語）</b> になると褒めてもらえます。あと <b>${next - m}語</b></div>
+    <div class="reward-bar"><div style="width:${(m - prev) / (next - prev) * 100}%"></div></div>
+    ${k ? `<button class="btn sub" onclick="show('gallery')">これまでのセリフ集（${k}/${STEPS}）</button>` : ''}
+  </div>`;
+}
+function showPraise(k) {
+  document.querySelector('.praise-overlay')?.remove();
+  const ov = document.createElement('div');
+  ov.className = 'praise-overlay';
+  // 段階が上がるほど花びらが増える
+  const petals = Array.from({ length: 6 + k * 2 }, () =>
+    `<span class="petal" style="left:${Math.random() * 100}%;animation-duration:${3 + Math.random() * 4}s;animation-delay:${-Math.random() * 6}s">${Math.random() < .7 ? '🌹' : '✨'}</span>`).join('');
+  ov.innerHTML = `${petals}
+    <div class="praise-title">✨ 記憶ずみ ${k * 5}% 達成 ✨</div>
+    ${praiseSVG(k % 2 === 0)}
+    <div class="praise-name">${PRAISE.name}</div>
+    <div class="praise-bubble" id="praiseText"></div>
+    <button class="btn praise-close" onclick="this.parentElement.remove()">${k >= STEPS ? 'ありがとう、キラ……！' : 'ありがとう……！'}</button>`;
+  document.body.appendChild(ov);
+  // 1文字ずつ表示
+  const text = praiseText(k), el = document.getElementById('praiseText');
+  let i = 0;
+  const tick = () => { if (!el.isConnected) return; el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(tick, 55); };
+  tick();
+}
+function renderGallery() {
+  const k = Math.max(reachedStep(), S.praised || 0);
+  app.innerHTML = `
+    <div class="card">
+      <h2>🌹 ${PRAISE.name} セリフ集（${Math.min(k, STEPS)}/${STEPS}）</h2>
+      <p class="note">タップすると、もう一度褒めてもらえます。</p>
+      ${Array.from({ length: STEPS }, (_, j) => j < k
+        ? `<div class="gallery-item" onclick="showPraise(${j + 1})"><b>${(j + 1) * 5}%</b>　${praiseText(j + 1)}</div>`
+        : `<div class="gallery-item" style="color:var(--sub)"><b style="color:var(--sub)">${(j + 1) * 5}%</b>　？？？（${stepThreshold(j + 1)}語で解放）</div>`).join('')}
+    </div>`;
+}
+
+function renderLearning() {
+  const list = learningList().sort((a, b) => a.due - b.due);
+  app.innerHTML = `
+    <div class="card">
+      <h2>学習中の単語（${list.length}語）</h2>
+      ${list.length ? `<table><tr><th>単語</th><th>意味</th><th>連続正答</th><th>次回</th><th></th></tr>
+        ${list.map(it => { const w = WORD_MAP[it.en] || { ja: '?' }; return `<tr><td>${it.en}</td><td>${w.ja}</td><td class="dots">${streakDots(it.streak)}</td><td>${fmtDue(it.due)}</td><td><button class="btn sub small" onclick="masterFromList('${it.en}')">覚えた</button></td></tr>`; }).join('')}
+      </table>` : '<p class="note">まだありません。学習をはじめると、ここに並びます。</p>'}
+    </div>`;
+}
+
+function renderMastered(q = '') {
+  const list = masteredList().sort((a, b) => b.masteredAt - a.masteredAt)
+    .filter(it => !q || it.en.includes(q) || (WORD_MAP[it.en] || {ja: ''}).ja.includes(q));
+  app.innerHTML = `
+    <div class="card">
+      <h2>📁 記憶ずみ単語（${masteredList().length}語）</h2>
+      <input type="search" placeholder="検索（英語・日本語）" value="${q}" oninput="renderMastered(this.value); const i=document.querySelector('input[type=search]'); i.focus(); i.setSelectionRange(i.value.length,i.value.length)">
+      ${list.length ? `<table><tr><th>単語</th><th>意味</th><th>級</th><th></th></tr>
+        ${list.map(it => { const w = WORD_MAP[it.en] || { ja: '?', level: '' }; return `<tr><td>${it.en} <button class="speak" style="font-size:14px" onclick="speak('${it.en}')">🔊</button></td><td>${w.ja}</td><td>${w.level}</td><td><button class="btn sub small" onclick="unmaster('${it.en}')">学習に戻す</button></td></tr>`; }).join('')}
+      </table>` : '<p class="note">3回連続で正解した単語がここに入ります。</p>'}
+    </div>`;
+}
+// 「完全に覚えている」: 3回正答を待たずに記憶ずみ単語へ移す
+function setMastered(en) {
+  const now = Date.now();
+  const it = S.items[en] || { streak: 0, correct: 0, wrong: 0, firstSeen: now };
+  Object.assign(it, { mastered: true, masteredAt: now, due: null, byButton: true });
+  S.items[en] = it;
+}
+function masterNow() {
+  const { word, isNew, answered } = current;
+  if (!answered && isNew) S.daily.newCount++;  // 新出語は今日の新出数に数える
+  current.answered = true;
+  setMastered(word.en);
+  save();
+  setTimeout(checkPraise, 700);
+  document.querySelectorAll('.choice').forEach(b => b.disabled = true);
+  document.getElementById('knowWrap').innerHTML = '';
+  const fb = document.getElementById('fb');
+  const note = `<div class="feedback ok">📁「${word.en}（${word.ja}）」を記憶ずみ単語に移動しました。以後は出題されません。</div>`;
+  if (answered) { fb.querySelector('.feedback').outerHTML = note; }  // 「次は明日…」の案内を置き換える
+  else fb.innerHTML = note + `<div style="margin-top:12px"><button class="btn" id="nextBtn" onclick="nextQuestion()">次へ</button></div>`;
+  document.getElementById('nextBtn').focus();
+}
+function masterFromList(en) {
+  setMastered(en); save(); renderLearning(); checkPraise();
+}
+
+function unmaster(en) {
+  askConfirm(`「${en}」を学習中に戻しますか？（連続正答は0からになります）`, () => {
+    Object.assign(S.items[en], { mastered: false, streak: 0, due: Date.now() });
+    save(); renderMastered();
+  });
+}
+
+function renderSettings() {
+  const counts = Object.fromEntries(LEVELS.map(l => [l, WORDS.filter(w => w.level === l).length]));
+  app.innerHTML = `
+    <div class="card">
+      <h2>設定</h2>
+      <label>1日の新しい単語の数　<input type="number" min="0" max="200" value="${S.settings.newPerDay}" onchange="S.settings.newPerDay=Math.max(0,parseInt(this.value)||0); save()"></label>
+      <p style="margin:14px 0 4px">出題する級</p>
+      ${LEVELS.map(l => `<label><input type="checkbox" ${S.settings.levels.includes(l) ? 'checked' : ''} onchange="toggleLevel('${l}', this.checked)"> ${l}（${counts[l]}語）</label>`).join('')}
+      <p class="note">新しい単語は易しい級から順に出題します。</p>
+    </div>
+    <div class="card">
+      <h2>データ</h2>
+      <p class="note">${storageNote()}</p>
+      <h2 style="margin-top:16px">引き継ぎコード</h2>
+      <p class="note">学習記録を文字のコードにします。メモアプリなどに貼って保存しておけば、記録が消えたときや別の端末で、このコードから元に戻せます。</p>
+      <button class="btn sub" onclick="makeBackup()">引き継ぎコードを作ってコピー</button>
+      <textarea id="backupBox" rows="4" style="width:100%;margin-top:10px;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:8px" placeholder="ここに引き継ぎコードが出ます。復元するときは、ここにコードを貼り付けてください"></textarea>
+      <div id="backupMsg" class="note"></div>
+      <button class="btn sub" onclick="restoreBackup()">貼り付けたコードから復元</button>
+      <div style="height:14px"></div>
+      <button class="btn sub" style="color:var(--ng)" onclick="resetData()">学習記録をすべて消す</button>
+    </div>`;
+}
+function toggleLevel(l, on) {
+  S.settings.levels = LEVELS.filter(x => x === l ? on : S.settings.levels.includes(x));
+  save();
+}
+// 引き継ぎコード: 学習記録(JSON)をgzip圧縮してBase64にする（未対応ブラウザは圧縮なし）
+async function makeBackup() {
+  const json = JSON.stringify(S);
+  let code;
+  try {
+    const buf = await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+    let bin = ''; new Uint8Array(buf).forEach(b => bin += String.fromCharCode(b));
+    code = 'EG1:' + btoa(bin);
+  } catch (e) { code = 'EJ1:' + btoa(unescape(encodeURIComponent(json))); }
+  const box = document.getElementById('backupBox'), msg = document.getElementById('backupMsg');
+  box.value = code; box.select();
+  try { await navigator.clipboard.writeText(code); msg.textContent = '✅ コピーしました（' + code.length + '文字）。メモアプリなどに貼って保存してください。'; }
+  catch (e) { msg.textContent = '上のコードをすべて選択してコピーし、保存してください。'; }
+}
+async function restoreBackup() {
+  const code = document.getElementById('backupBox').value.trim(), msg = document.getElementById('backupMsg');
+  try {
+    let json;
+    if (code.startsWith('EG1:')) {
+      const bytes = Uint8Array.from(atob(code.slice(4)), c => c.charCodeAt(0));
+      json = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    } else if (code.startsWith('EJ1:')) json = decodeURIComponent(escape(atob(code.slice(4))));
+    else throw 0;
+    const s = JSON.parse(json);
+    if (!s.items) throw 0;
+    askConfirm(`このコードの記録（記憶ずみ ${Object.values(s.items).filter(i => i.mastered).length}語）で、いまの記録を置き換えますか？`, () => {
+      S = normalize(s); save(); show('home');
+    });
+  } catch (e) { msg.textContent = '❌ コードを読み取れませんでした。最初から最後まで正しく貼り付けたか確認してください。'; }
+}
+
+function resetData() {
+  askConfirm('学習記録をすべて消します。よろしいですか？', () => { S = defaultState(); save(); show('home'); });
+}
+
+// 確認ダイアログ（ブラウザ標準の confirm は埋め込み表示で使えないため自作）
+function askConfirm(msg, onYes) {
+  const ov = document.createElement('div');
+  ov.className = 'confirm-overlay';
+  ov.innerHTML = `<div class="card" style="max-width:400px;width:100%"><p style="margin-top:0">${msg}</p>
+    <button class="btn" id="cfYes">はい</button><button class="btn sub" id="cfNo">やめる</button></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('#cfYes').onclick = () => { ov.remove(); onYes(); };
+  ov.querySelector('#cfNo').onclick = () => ov.remove();
+}
+
+// 発音（ブラウザの読み上げ機能）
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = .9;
+  speechSynthesis.speak(u);
+}
+
+// キーボード操作: 1〜4で解答、Enterで次へ
+document.addEventListener('keydown', e => {
+  if (!current || !document.querySelector('.choice')) return;
+  if (!current.answered && ['1', '2', '3', '4'].includes(e.key)) answer(+e.key - 1);
+  else if (current.answered && e.key === 'Enter') { e.preventDefault(); nextQuestion(); }
+});
+
+show('home');
+initCloud();
+// ブラウザに「この記録は消さないで」と依頼する（対応ブラウザのみ）
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+</script>
+</body>
+</html>

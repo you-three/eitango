@@ -113,6 +113,8 @@
   @keyframes fall2 { to { transform:translateY(115vh) rotate(540deg); } }
   .box.ai { background:#eef3ff; }
   .okc { color:var(--ok); } .ngc { color:var(--ng); }
+  .say { border:0; background:#fff; color:var(--main); border-radius:8px; padding:3px 8px; font-size:12px; cursor:pointer; margin-left:6px; box-shadow:0 0 0 1px var(--line); }
+  .say.sm { padding:1px 6px; }
   .kbd { font-size:11px; color:var(--sub); text-align:center; margin-top:6px; }
 </style>
 </head>
@@ -831,6 +833,7 @@ let rec_ = null, listening = false;
 function stopMic() { if (DICT && listening) { listening = false; DICT.stop().catch(() => {}); } listening = false; if (rec_) { try { rec_.abort(); } catch (e) {} rec_ = null; } }
 function setVmsg(t) { sess.vmsg = t; const el = document.getElementById('vmsg'); if (el) el.textContent = t; }
 function toggleMic() {
+  stopSay();
   if (DICT) {
     if (!sess || sess.state !== 'ask') return;
     if (listening) { DICT.stop().catch(() => {}); return; }
@@ -939,6 +942,32 @@ async function askAI() {
     else s.ai = { error: c === 'rate_limited' ? 'AI先生は今、回数の上限に達しています。しばらくしてからまた聞いてね。上の「別解」も参考にしてください。' : 'AI先生に聞けませんでした。もう一度ためすか、上の「別解」を参考にしてください。' };
   }
   if (sess === s && s.state === 'shown') render();
+}
+
+// ===== 読み上げ（ブラウザの speechSynthesis。英文は英語の声、解説は日本語の声） =====
+const TTS = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+function pickVoice(lang) {
+  try {
+    const vs = speechSynthesis.getVoices(), l = lang.toLowerCase();
+    return vs.find(v => v.lang.toLowerCase().replace('_', '-') === l && /google|samantha|siri|natural|kyoko|otoya/i.test(v.name))
+      || vs.find(v => v.lang.toLowerCase().replace('_', '-') === l) || vs.find(v => v.lang.toLowerCase().startsWith(l.slice(0, 2)));
+  } catch (e) { return null; }
+}
+if (TTS) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); } catch (e) {} }
+function stopSay() { if (TTS) try { speechSynthesis.cancel(); } catch (e) {} }
+function say(text, lang, rate) {
+  if (!TTS || !text) return;
+  if (listening) return;  // 音声入力中はマイクに入ってしまうので読み上げない
+  stopSay();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; u.rate = rate; const v = pickVoice(lang); if (v) u.voice = v;
+  try { speechSynthesis.speak(u); } catch (e) {}
+}
+function sayEn(k) { const q = QUESTIONS[sess.ids[sess.i]]; say(q.answers[k], 'en-US', S.rate || 0.9); }
+function sayExp() {
+  const q = QUESTIONS[sess.ids[sess.i]];
+  // 出典の【…】は読まず、記号を読みやすく整える
+  say(q.exp.replace(/^【[^】]*】/, '').replace(/〜/g, '').replace(/＋/g, 'プラス').replace(/→/g, '、'), 'ja-JP', 1.05);
 }
 
 // ===== 効果音 =====
@@ -1133,9 +1162,9 @@ function renderQuiz() {
   app.innerHTML = `<div class="card">${head}${prompt}
     <div class="judge ${ok ? 'ok' : 'ng'} pop">${ok ? (sess.overridden ? '⭕ 正解にしました' : ['⭕ 正解！', '⭕ すばらしい！', '⭕ その調子！', '⭕ ばっちり！'][Math.floor(Math.random() * 4)]) : (sess.given ? '❌ おしい！' : '📖 答えを確認しよう')}</div>
     ${mine}
-    <div class="box right"><div class="lb">正解</div><div class="v">${esc(q.answers[0])}</div></div>
-    ${alts.length ? `<div class="box alt"><div class="lb">別解（これも正解）</div>${alts.map(esc).join('<br>')}</div>` : ''}
-    <div class="box exp"><div class="lb">解説</div>${esc(q.exp)}</div>
+    <div class="box right"><div class="lb">正解${TTS ? ` <button class="say" onclick="sayEn(0)">🔊 英文を聞く</button>` : ''}</div><div class="v">${esc(q.answers[0])}</div></div>
+    ${alts.length ? `<div class="box alt"><div class="lb">別解（これも正解）</div>${alts.map((a, k) => esc(a) + (TTS ? ` <button class="say sm" onclick="sayEn(${k + 1})">🔊</button>` : '')).join('<br>')}</div>` : ''}
+    <div class="box exp"><div class="lb">解説${TTS ? ` <button class="say" onclick="sayExp()">🔊 解説を聞く</button>` : ''}</div>${esc(q.exp)}</div>
     ${aiHtml(q)}
     <button id="next" class="btn mt" onclick="nextQ()">${sess.i + 1 < n ? '次の問題へ' : '結果を見る'} →</button>
     ${!ok && sess.given && curMode() !== 'tiles' ? `<button class="btn ghost mt" onclick="override()">自分の答えも正しいと思う → 正解にする</button>` : ''}
@@ -1155,6 +1184,7 @@ function judge(given) {
   if (ok) { r.ok++; r.last = 1; S.total.ok++; sess.score++; sess.combo++; sess.maxCombo = Math.max(sess.maxCombo, sess.combo); beep('ok'); if (sess.combo > 0 && sess.combo % 5 === 0) confetti(12); }
   else { r.ng++; r.last = 0; if (given) r.lw = given.trim().slice(0, 150); S.total.ng++; sess.combo = 0; sess.missed.push(q.id); beep('ng'); }
   save(); render();
+  if (S.autoSay && TTS) sayEn(0);
 }
 function override() {
   // 自動判定で×になったが正しかった場合：今回の記録を○に直す
@@ -1165,6 +1195,7 @@ function override() {
   sess.ok = true; sess.overridden = true; save(); beep('ok'); render();
 }
 function nextQ() {
+  stopSay();
   sess.i++;
   if (sess.i >= sess.ids.length) {
     if (sess.unitId && sess.setNo) { const k = sess.unitId + '-' + sess.setNo; S.best[k] = Math.max(S.best[k] || 0, sess.score); }
@@ -1234,7 +1265,12 @@ function startMissed() {
 }
 
 function renderSettings() {
-  app.innerHTML = `<div class="card"><h2>効果音</h2>
+  app.innerHTML = `${TTS ? `<div class="card"><h2>読み上げ</h2>
+    <div class="muted">答えたあと、正解の英文を自動で読み上げます。（🔊 ボタンでいつでも聞けます）</div>
+    <div class="seg mt"><button class="${S.autoSay ? 'on' : ''}" onclick="S.autoSay=true;save();render()">🔊 自動で読む</button><button class="${!S.autoSay ? 'on' : ''}" onclick="S.autoSay=false;save();render()">🔇 ボタンだけ</button></div>
+    <div class="muted mt">英語の速さ</div>
+    <div class="seg"><button class="${(S.rate || 0.9) < 0.85 ? 'on' : ''}" onclick="S.rate=0.75;save();render()">ゆっくり</button><button class="${(S.rate || 0.9) >= 0.85 ? 'on' : ''}" onclick="S.rate=0.9;save();render()">ふつう</button></div></div>` : ''}
+  <div class="card"><h2>効果音</h2>
     <div class="seg"><button class="${S.sound ? 'on' : ''}" onclick="S.sound=true;save();render()">🔊 オン</button><button class="${!S.sound ? 'on' : ''}" onclick="S.sound=false;save();render()">🔇 オフ</button></div></div>
   <div class="card"><h2>引き継ぎコード</h2>
     <div class="muted">学習記録はこの端末のブラウザに保存されます。別の端末へ移すときや、念のための控えとして、コードをコピーして保存してください。</div>

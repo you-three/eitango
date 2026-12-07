@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>和文英訳トレーニング</title>
+<style>
+  :root { --bg:#f5f6fa; --card:#fff; --text:#1d2433; --sub:#6b7385; --main:#0c8599; --main2:#e3f6f8; --ok:#2b8a3e; --okbg:#ebfbee; --ng:#c92a2a; --ngbg:#fff5f5; --line:#e3e6ee; --gold:#f59f00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--text); -webkit-text-size-adjust:100%; }
+  header { background:var(--main); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; flex:1; cursor:pointer; white-space:nowrap; }
+  nav { display:flex; gap:4px; flex-wrap:wrap; }
+  nav button { background:rgba(255,255,255,.2); color:#fff; border:0; border-radius:8px; padding:6px 10px; font-size:13px; cursor:pointer; }
+  main { max-width:600px; margin:0 auto; padding:14px; }
+  .card { background:var(--card); border-radius:14px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.06); margin-bottom:12px; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .stat { background:var(--bg); border-radius:10px; padding:8px 4px; text-align:center; }
+  .stat b { display:block; font-size:22px; }
+  .stat span { font-size:11px; color:var(--sub); }
+  .btn { display:block; width:100%; border:0; border-radius:12px; padding:14px; font-size:17px; font-weight:bold; background:var(--main); color:#fff; cursor:pointer; }
+  .btn:disabled { opacity:.4; cursor:default; }
+  .btn.sub { background:var(--main2); color:var(--main); }
+  .btn.ghost { background:transparent; color:var(--sub); font-weight:normal; font-size:14px; padding:8px; }
+  .btn.small { display:inline-block; width:auto; padding:7px 12px; font-size:13px; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; }
+  .mt { margin-top:10px; }
+  .seg { display:flex; background:var(--bg); border-radius:10px; padding:3px; }
+  .seg button { flex:1; border:0; background:transparent; padding:8px; border-radius:8px; font-size:14px; cursor:pointer; color:var(--sub); }
+  .seg button.on { background:#fff; color:var(--main); font-weight:bold; box-shadow:0 1px 2px rgba(0,0,0,.1); }
+  .tabs { display:flex; gap:6px; margin-bottom:10px; }
+  .tabs button { flex:1; border:2px solid var(--line); background:#fff; border-radius:10px; padding:8px; font-size:15px; cursor:pointer; }
+  .tabs button.on { border-color:var(--main); color:var(--main); font-weight:bold; }
+  .unit { display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--line); border-radius:12px; margin-bottom:8px; cursor:pointer; background:#fff; }
+  .unit:hover { border-color:var(--main); }
+  .unit .no { width:30px; height:30px; border-radius:50%; background:var(--main2); color:var(--main); display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:13px; flex-shrink:0; }
+  .unit .t { flex:1; font-size:15px; }
+  .unit .t small { display:block; color:var(--sub); font-size:12px; margin-top:2px; }
+  .stars { color:var(--gold); letter-spacing:1px; white-space:nowrap; font-size:15px; }
+  .stars .off { color:#d9dce3; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--main); transition:width .3s; }
+  .qhead { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--sub); margin:10px 0 4px; }
+  .combo { color:var(--gold); font-weight:bold; }
+  .ja { font-size:21px; font-weight:bold; line-height:1.55; margin:14px 0 16px; }
+  input.ans { width:100%; font-size:18px; padding:12px; border:2px solid var(--line); border-radius:12px; outline:none; font-family:inherit; }
+  input.ans:focus { border-color:var(--main); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; min-height:46px; }
+  .chip { border:2px solid var(--line); background:#fff; border-radius:10px; padding:8px 11px; font-size:17px; cursor:pointer; user-select:none; color:var(--text); }
+  .chip:hover { border-color:var(--main); }
+  .chip.used { visibility:hidden; }
+  .answerbox { border:2px dashed #b9c0cf; border-radius:12px; padding:8px; margin-bottom:10px; min-height:62px; }
+  .hint { margin-top:10px; font-size:14px; color:var(--sub); }
+  .hint .chip { font-size:14px; padding:4px 8px; cursor:default; background:var(--bg); border-color:transparent; }
+  .judge { font-size:26px; font-weight:bold; text-align:center; margin:4px 0 10px; }
+  .judge.ok { color:var(--ok); } .judge.ng { color:var(--ng); }
+  .pop { animation:pop .35s ease-out; }
+  @keyframes pop { 0%{transform:scale(.6);opacity:0} 70%{transform:scale(1.15)} 100%{transform:scale(1);opacity:1} }
+  .shake { animation:shake .3s; }
+  @keyframes shake { 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .box { border-radius:10px; padding:10px 12px; margin-top:8px; font-size:15px; line-height:1.6; }
+  .box .lb { font-size:12px; color:var(--sub); }
+  .box.mine { background:var(--bg); }
+  .box.mine.ng .v { color:var(--ng); }
+  .box.right { background:var(--okbg); }
+  .box.right .v { font-size:18px; font-weight:bold; }
+  .box.exp { background:#fff8e6; }
+  .box.alt { background:var(--bg); font-size:14px; }
+  .diff ins { background:#ffe066; text-decoration:none; border-radius:3px; padding:0 2px; }
+  .diff del { color:var(--ng); }
+  .result-score { font-size:48px; font-weight:bold; text-align:center; margin:6px 0 0; }
+  .result-msg { text-align:center; font-size:17px; margin:6px 0 4px; }
+  .big-stars { text-align:center; font-size:34px; }
+  .miss { border-top:1px solid var(--line); padding:10px 0; font-size:14px; line-height:1.6; }
+  .miss:first-child { border-top:0; }
+  .miss .en { color:var(--ok); font-weight:bold; }
+  .miss .meta { font-size:12px; color:var(--sub); }
+  .badge { display:inline-block; font-size:11px; padding:1px 6px; border-radius:6px; margin-left:4px; }
+  .badge.ok { background:var(--okbg); color:var(--ok); } .badge.ng { background:var(--ngbg); color:var(--ng); }
+  select { font-size:14px; padding:6px; border-radius:8px; border:1px solid var(--line); max-width:100%; }
+  label.ck { font-size:14px; display:flex; gap:6px; align-items:center; }
+  .muted { color:var(--sub); font-size:13px; line-height:1.6; }
+  textarea { width:100%; font-size:12px; font-family:monospace; padding:8px; border-radius:8px; border:1px solid var(--line); }
+  .dlg-bg { position:fixed; inset:0; background:rgba(0,0,0,.4); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px; }
+  .dlg { background:#fff; border-radius:14px; padding:18px; max-width:360px; width:100%; }
+  .confetti { position:fixed; top:-20px; font-size:22px; pointer-events:none; animation:fall 1.6s linear forwards; z-index:40; }
+  @keyframes fall { to { transform:translateY(105vh) rotate(360deg); opacity:.7; } }
+  .mic { display:block; width:100%; border:0; border-radius:16px; padding:22px 14px; font-size:20px; font-weight:bold; background:#e8590c; color:#fff; cursor:pointer; }
+  .mic small { display:block; font-size:12px; font-weight:normal; opacity:.85; margin-top:4px; }
+  .mic.on { background:#c92a2a; animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 10px rgba(201,42,42,.18); } }
+  .sets { display:flex; gap:6px; flex-shrink:0; }
+  .setbtn { border:2px solid var(--line); background:#fff; border-radius:10px; padding:5px 8px; font-size:12px; cursor:pointer; text-align:center; line-height:1.3; color:var(--text); }
+  .setbtn:hover { border-color:var(--main); }
+  .setbtn .stars { font-size:12px; }
+  .unit { cursor:default; }
+  .unit.clear .no { background:var(--main); color:#fff; }
+  .reward-bar { height:10px; background:#e6ecf7; border-radius:5px; overflow:hidden; margin:8px 0 10px; }
+  .reward-bar div { height:100%; background:linear-gradient(90deg,#4dabf7,#9775fa); }
+  .gallery-item { padding:10px 0; border-top:1px solid var(--line); font-size:14px; line-height:1.7; cursor:pointer; }
+  .praise-overlay { position:fixed; inset:0; z-index:100; background:radial-gradient(circle at 50% 35%, #24407a, #0a1024 75%); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; overflow:hidden; animation:fadeIn .5s; }
+  @keyframes fadeIn { from { opacity:0 } to { opacity:1 } }
+  .praise-title { color:#ffe680; font-weight:bold; font-size:20px; letter-spacing:2px; text-shadow:0 0 12px #9cc8ff; margin-bottom:4px; animation:beat 1.6s infinite; }
+  @keyframes beat { 50% { transform:scale(1.08); } }
+  .praise-svg { width:min(62vw, 250px); filter:drop-shadow(0 0 18px rgba(170,210,255,.6)); animation:floaty 3s ease-in-out infinite; }
+  @keyframes floaty { 50% { transform:translateY(-8px); } }
+  .praise-name { color:#d6e6ff; font-size:13px; margin-top:4px; }
+  .praise-bubble { background:#fff; color:#1d2a4d; border-radius:18px; padding:16px 18px; max-width:460px; width:100%; font-size:17px; line-height:1.8; margin-top:12px; box-shadow:0 0 0 3px #9cc8ff, 0 0 30px #74a9ff; min-height:5.4em; position:relative; z-index:2; }
+  .praise-close { margin-top:16px; max-width:460px; background:linear-gradient(90deg,#4dabf7,#9775fa); position:relative; z-index:2; }
+  .petal { position:absolute; top:-40px; font-size:22px; pointer-events:none; animation:fall2 linear infinite; z-index:1; }
+  @keyframes fall2 { to { transform:translateY(115vh) rotate(540deg); } }
+  .box.ai { background:#eef3ff; }
+  .okc { color:var(--ok); } .ngc { color:var(--ng); }
+  .kbd { font-size:11px; color:var(--sub); text-align:center; margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 onclick="go('home')">✍️ 和文英訳トレーニング</h1>
+  <nav>
+    <button onclick="go('home')">ホーム</button>
+    <button onclick="go('missed')">間違えた問題</button>
+    <button onclick="go('settings')">設定</button>
+  </nav>
+</header>
+<main id="app"></main>
+
+<script>
+// 中1の単元。1行1問：「日本語|正解;別解|解説」
+// 英検の公開過去問をリメイクした問題を先に、足りない分をオリジナル問題で補っている（src/merge.js で生成）
+var UNITS = window.UNITS = window.UNITS || [];
+UNITS.push({id:1, grade:1, title:"be動詞（am / is / are）", q:`
+その新しい電車は多くの人に人気があります。|The new train is popular with many people.;The new train is popular among many people.|【令和8年度第1回 英検5級出題をリメイク】be popular with 〜で「〜に人気がある」。主語 the new train は単数なので is。
+彼はあなたと同じクラスですか。―はい、そうです。|Is he in your class? Yes, he is.;Is he in the same class as you? Yes, he is.|【令和8年度第1回 英検5級出題をリメイク】be動詞の疑問文は Is＋主語？ he で聞かれたら he で答えて Yes, he is.
+あなたはオーストラリア出身ですか。―はい、そうです。|Are you from Australia? Yes, I am.|【令和8年度第1回 英検5級出題をリメイク】「〜出身」は be from 〜。Are you 〜? には Yes, I am. と答える。
+私たちの担任は山田先生です。|Our homeroom teacher is Mr. Yamada.;Our homeroom teacher is Ms. Yamada.;Our homeroom teacher is Mrs. Yamada.|【令和8年度第1回 英検5級出題をリメイク】「担任の先生」は homeroom teacher。英語では先生を Mr. / Ms. ＋名字で呼ぶ。
+あのバレーボール選手はイタリア出身です。|That volleyball player is from Italy.|【令和8年度第2回 英検5級出題をリメイク】That volleyball player（あのバレーボール選手）がひとまとまりの主語。出身は is from 〜。
+音楽室は2階にあります。|The music room is on the second floor.|【令和8年度第2回 英検5級出題をリメイク】「〜階に」は on the 〜 floor。2階は second（2番目の）を使う。
+今日はくもっていて涼しいです。|It is cloudy and cool today.|【令和7年度第3回 英検5級出題をリメイク】天気の文の主語は it。cloudy（くもりの）と cool（涼しい）を and でつなぐ。
+あなたのお兄さんはバレーボール部ですか。―そのとおりです。|Is your brother on the volleyball team? That's right.;Is your brother in the volleyball club? That's right.;Is your brother on the volleyball team? Yes, he is.|【令和7年度第3回 英検5級出題をリメイク】「〜部に入っている」は be on the 〜 team / be in the 〜 club。That's right. は「そのとおり」。
+あなたの国では今、暑いですか。|Is it hot in your country now?|【令和8年度第1回 英検4級出題をリメイク】寒暖の文の主語は it。「あなたの国では」は in your country。
+図書館は今、開いていますか。|Is the library open now?|【令和8年度第1回 英検4級出題をリメイク】この open は「開いている」という形容詞。be動詞といっしょに使う。
+あなたの社会の教科書は台所のテーブルの上にあるよ。|Your social studies textbook is on the kitchen table.;Your social studies book is on the kitchen table.|【令和8年度第1回 英検4級出題をリメイク】「〜の上に」は on。「社会科」は social studies。
+私の兄はロックバンドに入っています。|My brother is in a rock band.|【令和8年度第2回 英検4級出題をリメイク】「バンドに入っている」は be in a band。
+この机は健には大きすぎます。|This desk is too big for Ken.|【令和8年度第2回 英検4級出題をリメイク】too＋形容詞＋for 人で「人には〜すぎる」。
+この町は美しい湖で有名です。|This town is famous for its beautiful lake.;This town is famous for the beautiful lake.;This town is famous for a beautiful lake.|【令和7年度第3回 英検3級出題をリメイク】be famous for 〜で「〜で有名だ」。its は「その町の」。
+今日は暑いです。何か飲み物がほしいです。|It is hot today. I want something to drink.|【令和8年度第2回 英検5級出題をリメイク】暑さの主語は it。something to drink で「何か飲むもの」。
+`});
+UNITS.push({id:2, grade:1, title:"一般動詞の現在形", q:`
+私たちは毎年冬に山へスキーをしに行きます。|We go skiing in the mountains every winter.;We go skiing in the mountain every winter.|【令和8年度第1回 英検5級出題をリメイク】go skiing で「スキーに行く」。every winter に前置詞はつけない。
+あなたは家で果物を食べますか。|Do you eat fruit at home?;Do you eat fruits at home?;Do you have fruit at home?|【令和8年度第1回 英検5級出題をリメイク】一般動詞の疑問文は Do＋主語＋動詞の原形？ 「家で」は at home。
+私は毎朝6時に起きて、朝食を食べます。|I wake up at six every morning and eat breakfast.;I get up at six every morning and eat breakfast.;I wake up at six every morning and have breakfast.;I get up at six every morning and have breakfast.|【令和8年度第1回 英検5級出題をリメイク】「目を覚ます」は wake up。2つの動作は and でつなぐ。
+私はバスケットボールが好きです。―私もです。|I like basketball. I do, too.;I like basketball. Me, too.|【令和8年度第1回 英検5級出題をリメイク】I do, too. の do は like basketball をくり返す代わり。会話では Me, too. もよく使う。
+私は動物が好きなので、よく動物園に行きます。|I like animals, so I often go to the zoo.|【令和8年度第2回 英検5級出題をリメイク】「〜なので…」は so でつなげる。often は一般動詞の前。
+あなたは英語が好きですか。―もちろん。|Do you like English? Of course.;Do you like English? Yes, of course.|【令和8年度第2回 英検5級出題をリメイク】Of course. で「もちろん」。
+すてきなペンですね。―毎日使っています。|That is a nice pen. I use it every day.;It is a nice pen. I use it every day.|【令和8年度第2回 英検5級出題をリメイク】2文目は pen を it で受ける。every day は2語。
+あなたはペットを飼っていますか。|Do you have any pets?;Do you have a pet?|【令和7年度第3回 英検5級出題をリメイク】ペットを「飼う」は have。疑問文では any をつけることが多い。
+私は毎朝7時に家を出て学校へ行きます。|I leave home for school at seven every morning.;I leave home at seven every morning to go to school.|【令和8年度第1回 英検4級出題をリメイク】leave A for B で「Aを出てBへ向かう」。
+私の両親は週末にいっしょに家事をします。|My parents do housework together on weekends.;My parents do the housework together on weekends.|【令和8年度第2回 英検4級出題をリメイク】「家事をする」は do housework。housework は数えられない名詞。
+私の祖父母は山の中の小さな川のそばに住んでいます。|My grandparents live by a small river in the mountains.;My grandparents live near a small river in the mountains.|【令和8年度第2回 英検3級出題をリメイク】by は「〜のそばに」。in the mountains で「山の中で」。
+私は毎朝7時に起きます。|I get up at seven every morning.;I wake up at seven every morning.|【オリジナル問題（英検5級レベル）】「起きる」は get up（目を覚ますのは wake up）。時刻の前は at。every morning の前に前置詞はつけない。
+私たちは放課後、テニスをします。|We play tennis after school.|【オリジナル問題（英検5級レベル）】スポーツを「する」は play。after school は「放課後」で、school に冠詞はつけない。
+あなたは朝食に何を食べますか。|What do you eat for breakfast?;What do you have for breakfast?|【オリジナル問題（英検5級レベル）】What＋do＋主語＋動詞の原形？の語順。「朝食に」は for breakfast。have も「食べる」の意味で使える。
+私は数学があまり好きではありません。|I do not like math very much.;I do not like mathematics very much.|【オリジナル問題（英検5級レベル）】一般動詞の否定は do not（don't）＋動詞の原形。not 〜 very much で「あまり〜ない」。
+`});
+UNITS.push({id:3, grade:1, title:"三人称単数現在（三単現の s）", q:`
+私の父は自由な時間に新聞を読みます。|My father reads the newspaper in his free time.;My father reads newspapers in his free time.|【令和8年度第1回 英検5級出題をリメイク】三人称単数なので reads。in one's free time で「自由な時間に」。
+私の兄は放課後、図書館へ行きます。|My brother goes to the library after school.|【令和8年度第1回 英検5級出題をリメイク】go の三単現は es をつけて goes。
+私の姉は看護師で、病院で働いています。|My sister is a nurse and works at a hospital.;My sister is a nurse and she works at a hospital.|【令和8年度第1回 英検5級出題をリメイク】works の s を忘れずに。「病院で」は at a hospital。
+健太は夕食にピザをほしがっています。|Kenta wants pizza for dinner.;Kenta wants some pizza for dinner.|【令和8年度第1回 英検5級出題をリメイク】want に s。「夕食に」は for dinner。
+私の兄は毎日ギターを練習します。|My brother practices the guitar every day.|【令和8年度第2回 英検5級出題をリメイク】practice に s。楽器には the。
+メアリーは毎晩家族と夕食を食べます。|Mary eats dinner with her family every evening.;Mary has dinner with her family every evening.;Mary eats dinner with her family every night.;Mary has dinner with her family every night.|【令和8年度第2回 英検5級出題をリメイク】have の三単現は has。
+私の姉はスキーが好きではありません。|My sister does not like skiing.;My sister does not like to ski.|【令和8年度第2回 英検5級出題をリメイク】三単現の否定は does not＋原形。
+私の美術の先生は自由な時間に花の絵をかきます。|My art teacher draws flowers in her free time.;My art teacher draws flowers in his free time.;My art teacher paints flowers in her free time.;My art teacher paints flowers in his free time.|【令和7年度第3回 英検5級出題をリメイク】draw（線でかく）／paint（絵の具でかく）に s。
+私の母は日曜日に買い物に行きます。|My mother goes shopping on Sundays.;My mother goes shopping on Sunday.|【令和7年度第3回 英検5級出題をリメイク】go shopping の go を goes に。
+私の姉はよく写真をとります。|My sister often takes pictures.|【令和7年度第3回 英検5級出題をリメイク】take pictures で「写真をとる」。takes にする。
+私の父は朝にジョギングをします。|My father jogs in the morning.;My father goes jogging in the morning.|【令和7年度第3回 英検5級出題をリメイク】「朝に」は in the morning。jog に s。
+あなたのお父さんは大学で何を教えていますか。|What does your father teach at the university?;What does your father teach at university?;What does your father teach at college?|【令和7年度第3回 英検5級出題をリメイク】What＋does＋主語＋原形？ teaches にしない。
+鈴木さんは庭でたくさんの花を育てています。|Mr. Suzuki grows a lot of flowers in his garden.;Ms. Suzuki grows a lot of flowers in her garden.;Mr. Suzuki grows many flowers in his garden.|【令和7年度第3回 英検3級出題をリメイク】grow は「育てる」。三単現で grows。
+私の母は毎朝コーヒーを飲みます。|My mother drinks coffee every morning.;My mother has coffee every morning.|【オリジナル問題（英検5級レベル）】主語が三人称単数（I・you 以外の1人・1つ）で現在の文なので、動詞に s をつけて drinks。
+ケンは毎日犬の散歩をします。|Ken walks his dog every day.;Ken takes his dog for a walk every day.|【オリジナル問題（英検5級レベル）】walk は「（犬を）散歩させる」という意味でも使える。三単現なので walks。
+`});
+UNITS.push({id:4, grade:1, title:"名詞の複数形・冠詞（a / an / the）", q:`
+温かいココアを1杯ください。|A cup of hot cocoa, please.;I would like a cup of hot cocoa.;Can I have a cup of hot cocoa?|【令和7年度第3回 英検4級出題をリメイク】cocoa は数えられないので a cup of で数える。
+私はかばんの中に辞書を2冊持っています。|I have two dictionaries in my bag.|【オリジナル問題（英検5級レベル）】〈子音字＋y〉で終わる名詞は y を i に変えて es。dictionary → dictionaries。
+子どもたちは雪が好きです。|Children like snow.;The children like snow.|【オリジナル問題（英検5級レベル）】child の複数形は不規則で children。snow は数えられない名詞なので s はつけない。
+私は毎朝、卵を1個食べます。|I eat an egg every morning.;I have an egg every morning.|【オリジナル問題（英検5級レベル）】母音（ア・イ・ウ・エ・オの音）で始まる語の前では a ではなく an を使う。an egg。
+その女性たちは私の母の友達です。|The women are my mother's friends.;Those women are my mother's friends.|【オリジナル問題（英検5級レベル）】woman の複数形は women。「母の友達」は my mother's friends。
+太陽は東からのぼります。|The sun rises in the east.|【オリジナル問題（英検5級レベル）】1つしかないもの（sun・moon など）には the。「東から」は from ではなく in the east。
+私は週に1回図書館へ行きます。|I go to the library once a week.|【オリジナル問題（英検5級レベル）】「週に1回」は once a week。この a は「〜につき」の意味。
+彼は腕時計を2つ持っています。|He has two watches.|【オリジナル問題（英検5級レベル）】ch で終わる名詞は es をつける。watch → watches。
+私は犬を1匹飼っていて、その犬はとても大きいです。|I have a dog, and the dog is very big.;I have a dog and it is very big.;I have a dog. The dog is very big.;I have a dog. It is very big.|【オリジナル問題（英検5級レベル）】初めて話に出すときは a、2回目からは「その」の意味で the を使う。
+私は朝食にバナナを2本とパンを1切れ食べます。|I eat two bananas and a piece of bread for breakfast.;I have two bananas and a piece of bread for breakfast.;I eat two bananas and a slice of bread for breakfast.;I have two bananas and a slice of bread for breakfast.|【オリジナル問題（英検5級レベル）】bread は数えられない名詞なので a bread とは言わず、a piece of bread とする。
+私の姉は1日に3回歯をみがきます。|My sister brushes her teeth three times a day.|【オリジナル問題（英検5級レベル）】tooth の複数形は不規則で teeth。brush は sh で終わるので brushes。
+私はギターをひきます。|I play the guitar.|【オリジナル問題（英検5級レベル）】楽器を演奏する文では、楽器名の前に the をつける。
+私は水が1杯ほしいです。|I want a glass of water.;I would like a glass of water.|【オリジナル問題（英検5級レベル）】water は数えられない名詞。「1杯の水」は a glass of water。
+これらの葉は赤くて美しいです。|These leaves are red and beautiful.|【オリジナル問題（英検5級レベル）】f・fe で終わる名詞は f を v に変えて es。leaf → leaves。
+彼は英語の先生です。|He is an English teacher.|【オリジナル問題（英検5級レベル）】English は母音で始まるので an。the ではなく、「（数ある中の）1人の英語の先生」なので an。
+`});
+UNITS.push({id:5, grade:1, title:"代名詞（I, my, me, mine）", q:`
+私は彼の授業が好きです。|I like his class.;I like his classes.;I like his lessons.|【令和8年度第1回 英検5級出題をリメイク】「彼の」は所有格 his。
+この消しゴムは私のものです。|This eraser is mine.|【令和8年度第1回 英検5級出題をリメイク】「私のもの」は mine。
+健と拓也は仲良しです。彼らはテニスが好きです。|Ken and Takuya are good friends. They like tennis.|【令和7年度第3回 英検5級出題をリメイク】2人を主格 they で受ける。
+私たちは毎日自分たちの教室をそうじします。|We clean our classroom every day.|【令和7年度第3回 英検5級出題をリメイク】「私たちの」は our。
+赤ペンを忘れました。あなたのを借りてもいいですか。|I forgot my red pen. Can I borrow yours?;I forgot my red pen. May I borrow yours?|【令和8年度第1回 英検4級出題をリメイク】yours＝your red pen。borrow は「借りる」。
+ソファの上のお皿は私のものではありません。|The plate on the sofa is not mine.|【令和8年度第2回 英検3級出題をリメイク】on the sofa が plate を後ろから修飾。mine＝my plate。
+これは私のかばんではありません。彼女のものです。|This is not my bag. It is hers.;This is not my bag. It is her bag.|【オリジナル問題（英検5級レベル）】「彼女のもの」は所有代名詞 hers（her bag の2語分の意味）。her だけでは「彼女の」で終わってしまう。
+私は彼をよく知っています。|I know him well.|【オリジナル問題（英検5級レベル）】動詞の目的語になるのは目的格。he → him。
+彼らの家はとても大きいです。|Their house is very big.;Their house is very large.|【オリジナル問題（英検5級レベル）】「彼らの」は所有格 their。there（そこに）とつづりを間違えやすい。
+その自転車はあなたのものですか。|Is the bike yours?;Is that bike yours?;Is this bike yours?|【オリジナル問題（英検5級レベル）】「あなたのもの」は yours。your（あなたの）とは別の語。
+私たちといっしょに来てください。|Please come with us.|【オリジナル問題（英検5級レベル）】前置詞（with・for・to など）の後ろは目的格。we → us。
+彼女の名前はユキです。|Her name is Yuki.|【オリジナル問題（英検5級レベル）】「彼女の」は所有格 her。she's と書かないこと。
+私の父は毎朝私たちを学校まで車で送ってくれます。|My father drives us to school every morning.;My father takes us to school by car every morning.|【オリジナル問題（英検5級レベル）】drive 人 to 〜で「人を車で〜へ送る」。us は目的格。drive に三単現の s。
+これらの本は私たちのものです。|These books are ours.|【オリジナル問題（英検5級レベル）】「私たちのもの」は ours。books が複数でも ours の形は変わらない。
+あの男の子を知っていますか。―はい、彼は私のいとこです。|Do you know that boy? Yes, he is my cousin.|【オリジナル問題（英検5級レベル）】2文目では that boy を主格の he で受ける。「いとこ」は cousin。
+`});
+UNITS.push({id:6, grade:1, title:"疑問詞（what / who / where / when / how など）", q:`
+ぼくのテニスラケットはどこ？|Where is my tennis racket?|【令和8年度第1回 英検5級出題をリメイク】場所は where。
+あの建物はどのくらいの高さですか。|How tall is that building?;How high is that building?|【令和8年度第1回 英検5級出題をリメイク】How tall で高さをたずねる。
+あなたの英語のテストはいつですか。|When is your English test?|【令和8年度第1回 英検5級出題をリメイク】When is 〜？
+ロンドンは今何時ですか。|What time is it in London now?;What time is it in London?|【令和8年度第1回 英検5級出題をリメイク】時刻は What time is it?
+健はどこにいますか。―あそこにいます。|Where is Ken? He is over there.|【令和8年度第2回 英検5級出題をリメイク】over there で「あそこに」。
+次の電車は何時に来ますか。|What time does the next train come?;What time will the next train come?;When does the next train come?|【令和8年度第2回 英検5級出題をリメイク】三単現なので does。
+サッカーの試合は何時に始まりますか。―6時です。|What time does the soccer game start? At six.;What time does the soccer game begin? At six.|【令和8年度第2回 英検5級出題をリメイク】At six. の at は時刻の前置詞。
+あなたたちはどこで野球をしますか。―公園でします。|Where do you play baseball? In the park.;Where do you play baseball? We play in the park.|【令和8年度第2回 英検5級出題をリメイク】場所の答えは In the park.
+あなたはどちらのカレンダーがほしいですか。|Which calendar do you want?|【令和8年度第2回 英検5級出題をリメイク】which＋名詞で「どちらの〜」。
+映画のチケットはいくらですか。|How much is the movie ticket?;How much is a movie ticket?|【令和8年度第2回 英検5級出題をリメイク】値段は how much。
+私はテニスが好きです。あなたはどうですか。|I like tennis. What about you?;I like tennis. How about you?|【令和7年度第3回 英検5級出題をリメイク】What about you? で「あなたは？」と聞き返す。
+この写真の女の子はだれですか。|Who is the girl in this picture?;Who is the girl in this photo?|【令和7年度第3回 英検5級出題をリメイク】in this picture が the girl を修飾。
+ピクニックには何が必要ですか。|What do we need for the picnic?|【令和7年度第3回 英検5級出題をリメイク】What＋do＋主語＋動詞？
+私の新しいめがねをどう思う？|What do you think of my new glasses?;What do you think about my new glasses?|【令和8年度第1回 英検4級出題をリメイク】What do you think of 〜? で「〜をどう思う？」。how は使わない。
+あなたはどんな種類の犬を飼いたいですか。|What kind of dog do you want?;What kind of dog do you want to have?|【令和7年度第3回 英検4級出題をリメイク】what kind of 〜で「どんな種類の〜」。
+`});
+UNITS.push({id:7, grade:1, title:"命令文（Let's 〜 / Don't 〜）", q:`
+学校へ行く前に牛乳を飲みなさい。|Drink your milk before you go to school.;Drink milk before you go to school.;Drink some milk before going to school.;Drink milk before going to school.|【令和8年度第1回 英検5級出題をリメイク】命令文は動詞の原形で始める。
+お父さん、明日ハイキングに行こうよ。|Let's go hiking tomorrow, Dad.;Dad, let's go hiking tomorrow.|【令和8年度第1回 英検5級出題をリメイク】Let's＋原形。go hiking で「ハイキングに行く」。
+ハンバーガー店に行こう。―いい考えだね。|Let's go to a hamburger shop. Good idea.;Let's go to a hamburger shop. That's a good idea.|【令和8年度第1回 英検5級出題をリメイク】Good idea. は提案への賛成。
+雪が降っているよ。庭で遊ぼう。|It's snowing. Let's play in the garden.;It is snowing. Let's play in the yard.|【令和8年度第2回 英検5級出題をリメイク】天気の it＋進行形。Let's＋原形。
+みなさん、座ってください。|Please sit down, everyone.;Everyone, please sit down.|【令和8年度第2回 英検5級出題をリメイク】sit down で「座る」。
+立って、質問に答えなさい。|Stand up and answer the question.|【令和8年度第2回 英検5級出題をリメイク】命令文を and でつなぐ。answer は他動詞。
+私のコーヒーに砂糖を入れてください。|Please put some sugar in my coffee.;Please put sugar in my coffee.|【令和7年度第3回 英検5級出題をリメイク】put A in B で「AをBに入れる」。
+教科書を開いてください。|Please open your textbooks.;Please open your textbook.;Open your textbooks, please.|【令和7年度第3回 英検5級出題をリメイク】please で丁寧に。
+いい考えがあります。明日の午後、買い物に行きましょう。|I have an idea. Let's go shopping tomorrow afternoon.;I have a good idea. Let's go shopping tomorrow afternoon.|【令和8年度第1回 英検4級出題をリメイク】tomorrow afternoon に前置詞は不要。
+クッキーを妹と分けなさい。|Share the cookies with your sister.|【令和8年度第1回 英検4級出題をリメイク】share A with 人で「Aを人と分ける」。
+夕食の前に少し散歩しましょう。|Let's take a short walk before dinner.;Let's take a walk before dinner.|【令和8年度第2回 英検4級出題をリメイク】take a walk で「散歩する」。
+この新しいゲームをやってみよう。|Let's try this new game.|【令和7年度第3回 英検4級出題をリメイク】try は「試す」。
+彼の妹に電話して聞いてみよう。|Let's call his sister and ask her.;Let's call his sister and ask.|【令和8年度第2回 英検3級出題をリメイク】Let's の後ろに原形を2つ and でつなぐ。
+出口へはこの標識に従ってください。|Please follow these signs to the exit.;Follow these signs to the exit, please.|【令和7年度第3回 英検3級出題をリメイク】follow は「従う・たどる」。
+窓を開けてください。|Please open the window.|【オリジナル問題（英検5級レベル）】命令文は主語を置かず、動詞の原形で始める。please をつけると丁寧になる（文頭でも文末でもよい）。
+`});
+UNITS.push({id:8, grade:1, title:"現在進行形", q:`
+彼は今、図書館で勉強しています。|He is studying in the library now.|【令和8年度第1回 英検5級出題をリメイク】be動詞＋〜ing。
+あなたは昼食に何を作っていますか。|What are you making for lunch?;What are you cooking for lunch?|【令和8年度第1回 英検5級出題をリメイク】What＋are＋主語＋〜ing？
+兄は今、昼食を食べています。|My brother is eating lunch now.;My brother is having lunch now.|【令和8年度第2回 英検5級出題をリメイク】is eating。
+私は今、パソコンを使っていません。|I am not using the computer now.;I am not using my computer now.|【令和8年度第2回 英検5級出題をリメイク】進行形の否定は be動詞＋not＋〜ing。
+雨が降っているので、家で昼食を食べましょう。|It is raining, so let's eat lunch at home.;It is raining, so let's have lunch at home.|【令和7年度第3回 英検5級出題をリメイク】天気の it＋is raining。
+あなたは何をしていますか。―ケーキを作っています。|What are you doing? I am making a cake.|【令和7年度第3回 英検5級出題をリメイク】make → making（e をとる）。
+私は弟のために朝食を作っています。|I am cooking breakfast for my brother.;I am making breakfast for my brother.|【令和7年度第3回 英検5級出題をリメイク】cook 物 for 人。
+歴史の授業でたくさんのことを学んでいます。|I am learning a lot in history class.;I am learning a lot in my history class.|【令和8年度第2回 英検3級出題をリメイク】進行形で「（最近）学んでいる」。a lot は「たくさん」。
+私の姉は今、自分の部屋で音楽を聞いています。|My sister is listening to music in her room now.|【オリジナル問題（英検5級レベル）】現在進行形は be動詞＋〜ing。「自分の部屋」は主語に合わせて her room。
+子どもたちは公園で走っています。|The children are running in the park.;Children are running in the park.|【オリジナル問題（英検5級レベル）】〈短母音＋子音字〉で終わる語は子音字を重ねて ing。run → running。
+あなたは何をしているのですか。―宿題をしています。|What are you doing? I am doing my homework.|【オリジナル問題（英検5級レベル）】What are you doing? はよく使う形。答えも進行形で I'm doing 〜.
+彼は今テレビを見ていません。|He is not watching TV now.|【オリジナル問題（英検5級レベル）】進行形の否定は be動詞の後ろに not。He isn't watching 〜.
+雨が激しく降っています。|It is raining hard.;It is raining heavily.|【オリジナル問題（英検5級レベル）】天気の主語は it。「激しく」は hard または heavily。
+トムは今、昼食を作っていますか。―はい、作っています。|Is Tom making lunch now? Yes, he is.;Is Tom cooking lunch now? Yes, he is.|【オリジナル問題（英検5級レベル）】進行形の疑問文は be動詞を主語の前に出す。e で終わる語は e をとって ing（make → making）。
+彼らはプールで泳いでいます。|They are swimming in the pool.|【オリジナル問題（英検5級レベル）】swim → swimming（m を重ねる）。
+`});
+UNITS.push({id:9, grade:1, title:"助動詞 can", q:`
+もう帰ってもいいですか。|Can I go home now?;May I go home now?;Can I leave now?;May I leave now?|【令和8年度第1回 英検5級出題をリメイク】Can I 〜? で許可を求める。
+窓を開けてくれる？―いいよ、お母さん。|Can you open the window? OK, Mom.;Can you open the window? Sure, Mom.|【令和8年度第2回 英検5級出題をリメイク】Can you 〜? は依頼。
+私の母は上手に踊ることができません。|My mother cannot dance well.|【令和8年度第2回 英検5級出題をリメイク】cannot＋原形。well は「上手に」。
+お父さん、この壁を塗ってくれますか。|Can you paint this wall, Dad?;Dad, can you paint this wall?|【令和7年度第3回 英検5級出題をリメイク】paint は「（ペンキを）塗る」。
+窓を閉めてくれますか。寒いです。|Can you close the window? It is cold.;Can you shut the window? It is cold.|【令和7年度第3回 英検5級出題をリメイク】Can you 〜? の依頼のあとに理由を続ける。
+ニンジンを切ってくれる？|Can you cut the carrots?;Can you cut the carrot?|【令和8年度第1回 英検4級出題をリメイク】cut の過去形も cut。
+ネパールではたくさんの高い山を見ることができます。|You can see lots of high mountains in Nepal.;We can see lots of high mountains in Nepal.;You can see many high mountains in Nepal.|【令和8年度第1回 英検4級出題をリメイク】一般の人を表す you / we を主語にする。
+今日の午後、テニスができますか。|Can we play tennis this afternoon?;Can you play tennis this afternoon?|【令和8年度第2回 英検4級出題をリメイク】this afternoon に前置詞は不要。
+天気がいいから、カーテンを開けてくれる？|It is sunny, so can you open the curtains?;It is nice out, so can you open the curtains?;Can you open the curtains? It is sunny.|【令和8年度第1回 英検3級出題をリメイク】curtains と複数形にすることが多い。
+私の妹は速く泳ぐことができます。|My sister can swim fast.|【オリジナル問題（英検5級レベル）】can＋動詞の原形。主語が三人称単数でも can も swim も形は変わらない（cans・swims にしない）。
+私はその質問に答えることができません。|I cannot answer the question.;I cannot answer that question.|【オリジナル問題（英検5級レベル）】否定は cannot（can't）＋原形。cannot は1語で書くのがふつう。
+あなたは中国語を話せますか。―いいえ、話せません。|Can you speak Chinese? No, I cannot.|【オリジナル問題（英検5級レベル）】疑問文は Can を主語の前に。答えは No, I can't.
+ここから富士山が見えます。|We can see Mt. Fuji from here.;You can see Mt. Fuji from here.;I can see Mt. Fuji from here.|【オリジナル問題（英検5級レベル）】主語のない日本語は、一般の人を表す we・you を主語にするとよい。Mt. は Mount の略。
+（相手に）窓を開けてもいいですか。|Can I open the window?|【オリジナル問題（英検5級レベル）】Can I 〜? で「（私が）〜してもいいですか」と許可を求める。
+窓を閉めてくれますか。|Can you close the window?;Can you shut the window?|【オリジナル問題（英検5級レベル）】Can you 〜? で「〜してくれますか」と依頼する。Could you 〜? だとさらに丁寧。
+`});
+UNITS.push({id:10, grade:1, title:"過去形（be動詞・一般動詞）", q:`
+私は昨日テレビで合唱コンテストを見ました。|I watched a chorus contest on TV yesterday.;I watched a singing contest on TV yesterday.|【令和8年度第1回 英検4級出題をリメイク】「テレビで」は on TV。watch の過去形は watched。
+私たちは先週末、市内で中華料理を食べました。|We ate Chinese food in the city last weekend.;We had Chinese food in the city last weekend.|【令和8年度第1回 英検4級出題をリメイク】eat → ate。last weekend で「先週末」。
+私は昨日プールで50メートル泳ぎました。|I swam fifty meters in the pool yesterday.;I swam 50 meters at the pool yesterday.|【令和8年度第1回 英検4級出題をリメイク】swim → swam。
+あなたはなぜ今朝そんなに早く起きたのですか。|Why did you get up so early this morning?;Why did you wake up so early this morning?|【令和8年度第1回 英検4級出題をリメイク】Why＋did＋主語＋原形？
+私は動物についての雑誌を買いました。|I bought a magazine about animals.|【令和8年度第2回 英検4級出題をリメイク】buy → bought。about は「〜についての」。
+私はカナダで多くの学生と友達になりました。|I became friends with many students in Canada.;I made friends with many students in Canada.|【令和8年度第2回 英検4級出題をリメイク】become friends with 〜で「〜と友達になる」。become → became。
+昨日の朝、私は6時に家を出て学校へ向かいました。|I left home for school at six yesterday morning.|【令和8年度第2回 英検4級出題をリメイク】leave → left。
+宿題が難しくて大変でした。|I had a hard time with my homework.;My homework was hard and I had a hard time.|【令和7年度第3回 英検4級出題をリメイク】have a hard time で「大変な思いをする」。
+私はその新しいCDを何度も聞きました。|I listened to the new CD again and again.;I listened to the new CD many times.|【令和7年度第3回 英検4級出題をリメイク】again and again で「何度も」。listen to の to を忘れずに。
+彼は今朝、階段から落ちて脚をけがしました。|He fell down the stairs and hurt his leg this morning.;This morning he fell down the stairs and hurt his leg.|【令和8年度第1回 英検3級出題をリメイク】fall → fell、hurt の過去形は hurt。
+あなたはなぜあの緑のセーターを捨てたのですか。|Why did you throw away that green sweater?;Why did you throw that green sweater away?|【令和8年度第1回 英検3級出題をリメイク】throw away で「捨てる」。
+彼は自転車レースで最後まであきらめませんでした。|He did not give up until the end of the bike race.;He did not give up in the bike race.|【令和8年度第2回 英検3級出題をリメイク】give up で「あきらめる」。did not＋原形。
+先日、カレンに会いました。|I met Karen the other day.;I saw Karen the other day.|【令和7年度第3回 英検3級出題をリメイク】the other day で「先日」。meet → met。
+なぜ映画に間に合わなかったのですか。|Why were you not in time for the movie?;Why weren't you in time for the movie?|【令和7年度第3回 英検3級出題をリメイク】be in time for 〜で「〜に間に合う」。
+私は昨年日本に引っ越してきました。|I moved to Japan last year.;I came to Japan last year.|【オリジナル問題（英検5級レベル）】move（引っ越す）の過去形は moved。last year で「昨年」（前置詞はつけない）。
+`});
+</script>
+<script>
+// 中2の単元。1行1問：「日本語|正解;別解|解説」
+// 英検の公開過去問をリメイクした問題を先に、足りない分をオリジナル問題で補っている（src/merge.js で生成）
+var UNITS = window.UNITS = window.UNITS || [];
+UNITS.push({id:11, grade:2, title:"過去進行形", q:`
+私は眠っていたので、自分のバス停で降りませんでした。|I did not get off at my stop because I was sleeping.;Because I was sleeping, I did not get off at my stop.;I was sleeping, so I did not get off at my stop.|【令和8年度第1回 英検3級出題をリメイク】「眠っていた」は過去進行形 was sleeping。get off で「降りる」。
+すみません、まちがえてあなたのコートを着ていました。|I am sorry, I was wearing your coat by mistake.;I'm sorry. I was wearing your coat by mistake.|【令和8年度第1回 英検3級出題をリメイク】「着ていた」は過去進行形 was wearing。by mistake で「まちがえて」。
+あなたが電話をくれたとき、私はお風呂に入っていました。|I was taking a bath when you called me.;I was taking a bath when you called.;When you called me, I was taking a bath.;When you called, I was taking a bath.|【オリジナル問題（英検4級レベル）】過去進行形は was / were＋〜ing。「〜したとき」の when の後ろは過去形 called。
+そのとき私たちはテニスをしていました。|We were playing tennis then.;We were playing tennis at that time.|【オリジナル問題（英検4級レベル）】主語 we なので were＋〜ing。
+昨夜9時に、あなたは何をしていましたか。|What were you doing at nine last night?|【オリジナル問題（英検4級レベル）】What were you doing? の形。時刻は at nine、last night で「昨夜」。
+彼は昨日の午後、図書館で勉強していました。|He was studying in the library yesterday afternoon.|【オリジナル問題（英検4級レベル）】was＋studying。yesterday afternoon で「昨日の午後」。
+私が家に帰ったとき、雨が降っていました。|It was raining when I got home.;It was raining when I came home.;When I got home, it was raining.;When I came home, it was raining.|【オリジナル問題（英検4級レベル）】天気の主語 it＋was raining。get home / come home で「帰宅する」（home の前に to は不要）。
+私の妹はそのとき眠っていませんでした。|My sister was not sleeping then.;My sister was not sleeping at that time.|【オリジナル問題（英検4級レベル）】過去進行形の否定は was not（wasn't）＋〜ing。
+あなたはそのとき音楽を聞いていましたか。―はい、聞いていました。|Were you listening to music then? Yes, I was.;Were you listening to music at that time? Yes, I was.|【オリジナル問題（英検4級レベル）】疑問文は Were を主語の前に。答えは Yes, I was.
+私たちは公園を歩いていたとき、ケンに会いました。|We met Ken when we were walking in the park.;When we were walking in the park, we met Ken.;We saw Ken when we were walking in the park.;When we were walking in the park, we saw Ken.|【オリジナル問題（英検4級レベル）】「〜していたとき」の部分を過去進行形、「会った」は過去形 met で表す。
+だれがそのとき台所で料理をしていたのですか。|Who was cooking in the kitchen then?;Who was cooking in the kitchen at that time?|【オリジナル問題（英検4級レベル）】who が主語なので was＋〜ing。
+子どもたちは川で泳いでいました。|The children were swimming in the river.;Children were swimming in the river.|【オリジナル問題（英検4級レベル）】主語が複数なので were。swim → swimming。
+私の母はそのとき電話で話していました。|My mother was talking on the phone then.;My mother was talking on the phone at that time.|【オリジナル問題（英検4級レベル）】「電話で」は on the phone。
+彼らはバスを待っていました。|They were waiting for the bus.;They were waiting for a bus.|【オリジナル問題（英検4級レベル）】wait for 〜で「〜を待つ」。
+私が起きたとき、父は朝食を作っていました。|My father was making breakfast when I got up.;When I got up, my father was making breakfast.;My father was cooking breakfast when I got up.;My father was making breakfast when I woke up.;When I woke up, my father was making breakfast.|【オリジナル問題（英検4級レベル）】主節は過去進行形、when の後ろは過去形 got up。
+`});
+UNITS.push({id:12, grade:2, title:"未来表現（will / be going to）", q:`
+私たちはこの夏、フランスへ旅行に行くつもりです。|We are going to go on a trip to France this summer.;We are going to take a trip to France this summer.;We are going to travel to France this summer.|【令和8年度第2回 英検4級出題をリメイク】be going to＋原形。go on a trip で「旅行に行く」。
+雨が降りそうだから、テニスは明日にしよう。|It is going to rain, so let's play tennis tomorrow.|【令和8年度第2回 英検4級出題をリメイク】今にも起こりそうなことは be going to で表す。
+母はすぐに戻ってきます。|My mother will be back soon.;My mother will come back soon.|【令和8年度第2回 英検4級出題をリメイク】will be back で「戻ってくる」。
+明日のコンサートに行きますか。―行くと思います。|Are you going to go to the concert tomorrow? I think so.;Will you go to the concert tomorrow? I think so.;Are you going to the concert tomorrow? I think so.|【令和7年度第3回 英検4級出題をリメイク】I think so. で「そう思う」。
+放課後、数学のテストについて先生と話すつもりです。|I will talk with my teacher about the math test after school.;I am going to talk with my teacher about the math test after school.;I will talk to my teacher about the math test after school.|【令和7年度第3回 英検4級出題をリメイク】talk with 人 about 物。
+すぐに行きます。|I will be there in a minute.;I will be there soon.;I will come soon.|【令和8年度第1回 英検3級出題をリメイク】呼ばれて返事をするときの決まり文句。in a minute で「すぐに」。
+明日、私があなたに町を案内しましょう。|I will show you around the town tomorrow.;I will show you around town tomorrow.|【令和8年度第2回 英検3級出題をリメイク】show 人 around 場所で「人に場所を案内する」。
+私はハワイでの思い出をずっと忘れないでしょう。|I will never forget my memories of Hawaii.;I will never forget my memories in Hawaii.|【令和7年度第3回 英検3級出題をリメイク】will never で「決して〜しないだろう」。
+私は明日おばを訪ねるつもりです。|I am going to visit my aunt tomorrow.;I will visit my aunt tomorrow.|【オリジナル問題（英検4級レベル）】前から決めている予定は be going to＋原形で表すことが多い。
+明日は晴れるでしょう。|It will be sunny tomorrow.;It will be fine tomorrow.;It will be clear tomorrow.;It is going to be sunny tomorrow.|【オリジナル問題（英検4級レベル）】will の後ろは原形なので be を入れる（will sunny は誤り）。
+あなたは今週末、何をするつもりですか。|What are you going to do this weekend?;What will you do this weekend?|【オリジナル問題（英検4級レベル）】What are you going to do? の形。this weekend の前に前置詞は不要。
+私は今夜テレビを見ないつもりです。|I am not going to watch TV tonight.;I will not watch TV tonight.|【オリジナル問題（英検4級レベル）】be going to の否定は be動詞の後ろに not。will の否定は will not（won't）。
+彼は来年16歳になります。|He will be sixteen next year.;He will be sixteen years old next year.;He is going to be sixteen next year.|【オリジナル問題（英検4級レベル）】自然にそうなる未来は will。「〜歳になる」は will be 〜。
+（重そうなので）私があなたのかばんを運びましょう。|I will carry your bag.;I will carry your bag for you.|【オリジナル問題（英検4級レベル）】その場で決めたことは will で表す。be going to は前から決めていた予定。
+あなたは放課後、図書館へ行く予定ですか。―はい、そうです。|Are you going to go to the library after school? Yes, I am.;Are you going to the library after school? Yes, I am.|【オリジナル問題（英検4級レベル）】疑問文は be動詞を主語の前に。答えは be動詞で Yes, I am.
+`});
+UNITS.push({id:13, grade:2, title:"助動詞（must / have to / should / may）", q:`
+あなたの電話を使ってもいいですか。母に電話したいのです。|May I use your phone? I want to call my mother.;Can I use your phone? I want to call my mother.|【令和8年度第1回 英検4級出題をリメイク】May I 〜? で丁寧に許可を求める。
+次の月曜日のテストの前に、この本を読まなければなりません。|You must read this book before the test next Monday.;You have to read this book before the test next Monday.;I must read this book before the test next Monday.;I have to read this book before the test next Monday.|【令和8年度第1回 英検4級出題をリメイク】must / have to＋原形。
+今日の午後、あなたに電話してもいいですか。|May I call you this afternoon?;Can I call you this afternoon?|【令和8年度第1回 英検4級出題をリメイク】May I＋原形？
+コーヒーカップを洗っていただけますか。|Could you wash the coffee cups, please?;Could you please wash the coffee cups?|【令和8年度第1回 英検4級出題をリメイク】Could you 〜? は Can you 〜? より丁寧な依頼。
+お母さんに電話したいので、スマホを借りてもいいですか。|Could I use your smartphone? I want to call my mother.;May I use your smartphone? I want to call my mother.|【令和8年度第2回 英検4級出題をリメイク】Could I 〜? は丁寧に許可を求める言い方。
+図書館では静かにしなければなりません。|You must be quiet in the library.;You have to be quiet in the library.;We must be quiet in the library.|【令和8年度第2回 英検4級出題をリメイク】must の後ろは原形 be。
+夕食の後、自分の部屋をそうじしなければなりませんか。|Do I have to clean my room after dinner?;Must I clean my room after dinner?|【令和7年度第3回 英検4級出題をリメイク】have to の疑問文は Do I have to 〜?
+数学の問題について、先生に助けを求めるべきです。|You should ask your teacher for help with the math problem.;You should ask your teacher for help with the math question.|【令和7年度第3回 英検4級出題をリメイク】ask 人 for 物で「人に物を求める」。should＋原形。
+疲れたので、もう寝なければなりません。|I am tired, so I have to go to bed now.;I am tired, so I need to go to bed now.;I am tired, so I must go to bed now.|【令和7年度第3回 英検4級出題をリメイク】have to / need to＋原形。
+電話番号を教えていただけますか。|May I have your phone number?;Can I have your phone number?|【令和7年度第3回 英検4級出題をリメイク】May I have 〜? で「〜をいただけますか」。
+私のくつは汚れているので、洗わなければなりません。|My shoes are dirty, so I have to wash them.;My shoes are dirty, so I must wash them.;My shoes are dirty, so I have to clean them.|【令和8年度第1回 英検3級出題をリメイク】shoes は複数なので them で受ける。
+スキーをするときは、頭を守るためにヘルメットをかぶるべきです。|You should wear a helmet to protect your head when you ski.;When you ski, you should wear a helmet to protect your head.|【令和8年度第2回 英検3級出題をリメイク】should＋原形。wear は「身につけている」。
+8月に日本へ行くなら、富士山に登るべきですよ。|If you go to Japan in August, you should climb Mt. Fuji.;You should climb Mt. Fuji if you go to Japan in August.|【令和7年度第3回 英検3級出題をリメイク】should＋原形。if 節は現在形。
+あなたは毎日宿題をしなければなりません。|You must do your homework every day.;You have to do your homework every day.|【オリジナル問題（英検4級レベル）】「〜しなければならない」は must＋原形 または have to＋原形。
+私たちは図書館で静かにしなければなりません。|We must be quiet in the library.;We have to be quiet in the library.|【オリジナル問題（英検4級レベル）】quiet は形容詞なので be を入れて must be quiet。
+`});
+UNITS.push({id:14, grade:2, title:"不定詞（名詞・形容詞・副詞的用法）", q:`
+その木は高すぎて登れません。|The tree is too tall to climb.;That tree is too tall to climb.|【令和8年度第1回 英検4級出題をリメイク】too 〜 to …で「〜すぎて…できない」。
+私はおじに手紙を送るために郵便局へ行きました。|I went to the post office to send a letter to my uncle.;I went to the post office to send my uncle a letter.|【令和8年度第2回 英検4級出題をリメイク】目的を表す to＋原形。
+手を洗いたいです。せっけんはどこにありますか。|I want to wash my hands. Where is the soap?|【令和7年度第3回 英検4級出題をリメイク】want to＋原形（名詞的用法）。
+なぜ公園に行くのですか。―絵をかくためです。|Why are you going to the park? To draw pictures.;Why are you going to the park? To paint pictures.|【令和7年度第3回 英検4級出題をリメイク】Why の質問に To＋原形（〜するため）で答えられる。
+私の弟はテレビを見るのが好きではありません。|My brother does not like to watch TV.;My brother does not like watching TV.|【令和7年度第3回 英検4級出題をリメイク】like to＋原形＝like 〜ing。
+今朝は寝坊したので、朝食を食べる時間がありませんでした。|I got up late this morning, so I did not have time to eat breakfast.;I overslept this morning, so I did not have time for breakfast.;I got up late this morning, so I did not have time for breakfast.;I overslept this morning, so I did not have time to eat breakfast.|【令和7年度第3回 英検4級出題をリメイク】time to＋原形「〜する時間」（形容詞的用法）。
+週末は家でくつろいで映画を見るのが好きです。|I like to relax at home and watch movies on weekends.;On weekends, I like to relax at home and watch movies.|【令和8年度第1回 英検3級出題をリメイク】like to＋原形。relax は「くつろぐ」。
+リュックに入るくらい小さいパソコンがほしいです。|I want a computer small enough to put in my backpack.;I want a computer that is small enough to put in my backpack.|【令和8年度第1回 英検3級出題をリメイク】形容詞＋enough to＋原形で「…できるくらい〜」。
+母は私にもっと早く寝るように言いました。|My mother told me to go to bed earlier.|【令和8年度第1回 英検3級出題をリメイク】tell 人 to＋原形で「人に〜するように言う」。
+彼女は英語を上達させるためにカナダへ行きました。|She went to Canada to improve her English.|【令和8年度第2回 英検3級出題をリメイク】improve は「上達させる」。目的の to＋原形。
+何か飲み物はいかがですか。|Would you like something to drink?|【令和7年度第3回 英検3級出題をリメイク】something to drink で「何か飲むもの」。Would you like 〜? は丁寧なすすめ方。
+新しい動物園に行きました。またぜひ行きたいです。|I went to the new zoo. I would like to go again.;I went to the new zoo. I want to go again.|【令和7年度第3回 英検3級出題をリメイク】would like to＋原形で「〜したい」（want to より丁寧）。
+その美術館は歩いて行くには遠すぎます。|The art museum is too far to walk to.;The museum is too far to walk to.;The art museum is too far to walk.;The museum is too far to walk.|【令和7年度第3回 英検3級出題をリメイク】too 〜 to …で「…するには〜すぎる」。
+私は将来、医者になりたいです。|I want to be a doctor in the future.;I want to become a doctor in the future.|【オリジナル問題（英検4級レベル）】want to＋原形で「〜したい」（名詞的用法）。in the future で「将来」。
+私は何か冷たい飲み物がほしいです。|I want something cold to drink.|【オリジナル問題（英検4級レベル）】something＋形容詞＋to＋原形の語順（形容詞的用法）。cold something は誤り。
+`});
+UNITS.push({id:15, grade:2, title:"動名詞", q:`
+寝る前に歯をみがきなさい。|Brush your teeth before going to bed.;Brush your teeth before you go to bed.|【令和8年度第2回 英検4級出題をリメイク】前置詞 before の後ろは動名詞。
+私の野球の試合に来てくれてありがとう。|Thank you for coming to my baseball game.;Thanks for coming to my baseball game.|【令和8年度第2回 英検4級出題をリメイク】Thank you for 〜ing.
+ピーターは試合の前にボールをける練習をしました。|Peter practiced kicking the ball before the game.|【令和8年度第2回 英検4級出題をリメイク】practice の後ろは動名詞（practice to kick は誤り）。
+部屋のそうじを終えてから、友達の家に行きました。|I went to my friend's house after I finished cleaning my room.;After I finished cleaning my room, I went to my friend's house.;I went to my friend's house after finishing cleaning my room.|【令和8年度第1回 英検3級出題をリメイク】finish の後ろは動名詞。
+彼は料理をするのが得意です。|He is good at cooking.|【令和8年度第1回 英検3級出題をリメイク】be good at 〜ing で「〜するのが得意」。
+私は本を読むのにあきました。|I am tired of reading books.;I am tired of reading.|【令和8年度第2回 英検3級出題をリメイク】be tired of 〜ing で「〜するのにあきる」。
+何週間も練習して、彼女はその曲を完ぺきにひくことに成功しました。|She succeeded in playing the song perfectly after practicing for weeks.;After practicing for weeks, she succeeded in playing the song perfectly.;She succeeded in playing the song perfectly after weeks of practice.|【令和8年度第2回 英検準2級出題をリメイク】succeed in 〜ing で「〜することに成功する」。準2級レベルの表現。
+私の趣味は切手を集めることです。|My hobby is collecting stamps.;My hobby is to collect stamps.|【オリジナル問題（英検4級レベル）】動名詞（〜ing）は「〜すること」。補語として使える。
+雨は1時間前にやみました。|It stopped raining an hour ago.;It stopped raining one hour ago.;The rain stopped an hour ago.|【オリジナル問題（英検4級レベル）】stop 〜ing で「〜するのをやめる」。stop to 〜は「〜するために立ち止まる」なので注意。
+私たちは昼食の後、サッカーをして楽しみました。|We enjoyed playing soccer after lunch.|【オリジナル問題（英検4級レベル）】enjoy の後ろには動名詞だけが来る（enjoy to play は誤り）。
+英語を話すことはおもしろいです。|Speaking English is interesting.;Speaking English is fun.;It is interesting to speak English.;It is fun to speak English.|【オリジナル問題（英検4級レベル）】動名詞が主語になると単数扱いで is。
+宿題をし終えましたか。|Did you finish doing your homework?;Did you finish your homework?;Have you finished doing your homework?;Have you finished your homework?|【オリジナル問題（英検4級レベル）】finish の後ろは動名詞（finish to do は誤り）。
+私の姉は絵をかくのが得意です。|My sister is good at drawing pictures.;My sister is good at painting pictures.;My sister is good at drawing.;My sister is good at painting.|【オリジナル問題（英検4級レベル）】前置詞 at の後ろなので動名詞。be good at 〜ing で「〜するのが得意」。
+手伝ってくれてありがとう。|Thank you for helping me.;Thanks for helping me.|【オリジナル問題（英検4級レベル）】前置詞 for の後ろは動名詞。Thank you for 〜ing.
+彼はかさを持たずに家を出ました。|He left home without taking an umbrella.;He left home without an umbrella.;He left the house without taking an umbrella.;He left his house without taking an umbrella.|【オリジナル問題（英検4級レベル）】without 〜ing で「〜しないで」。
+`});
+UNITS.push({id:16, grade:2, title:"接続詞（when / if / because / that）", q:`
+ダンが引っ越すことを聞きましたか。|Did you hear that Dan is moving?;Did you hear that Dan will move?;Did you hear Dan is moving?|【令和8年度第1回 英検4級出題をリメイク】hear that 〜で「〜ということを聞く」。
+弟はゲームをしているとき、よく宿題をするのを忘れます。|My brother often forgets to do his homework when he is playing games.;When my brother is playing games, he often forgets to do his homework.;My brother often forgets to do his homework when he plays games.|【令和8年度第2回 英検4級出題をリメイク】when＋主語＋動詞。forget to＋原形。
+雨が降ったので、私たちは週末にキャンプへ行きませんでした。|We did not go camping on the weekend because it rained.;We did not go camping last weekend because it rained.;Because it rained, we did not go camping last weekend.;It rained, so we did not go camping last weekend.|【令和8年度第2回 英検4級出題をリメイク】because＋理由。go camping で「キャンプに行く」。
+川が深いので、あの橋をわたりましょう。|The river is deep, so let's cross that bridge.;Let's cross that bridge because the river is deep.|【令和7年度第3回 英検4級出題をリメイク】so（だから）でつなぐ。
+家族とレストランに行ったとき、私はデザートを注文しました。|When I went to a restaurant with my family, I ordered dessert.;I ordered dessert when I went to a restaurant with my family.;When I went to a restaurant with my family, I ordered a dessert.|【令和8年度第1回 英検3級出題をリメイク】when＋過去形。order は「注文する」。
+私は学校から遠いところに住んでいるので、バスで通学しています。|I go to school by bus because I live far from school.;Because I live far from school, I go to school by bus.;I live far from school, so I go to school by bus.|【令和8年度第1回 英検3級出題をリメイク】far from 〜で「〜から遠い」。
+その旅行の計画は完ぺきだと思います。|I think that the travel plan is perfect.;I think the travel plan is perfect.;I think that the trip plan is perfect.|【令和7年度第3回 英検3級出題をリメイク】I think (that) 〜.
+私が帰宅したとき、母は台所にいました。|My mother was in the kitchen when I came home.;When I came home, my mother was in the kitchen.;My mother was in the kitchen when I got home.;When I got home, my mother was in the kitchen.|【オリジナル問題（英検4級レベル）】when＋主語＋動詞で「〜するとき」。when の部分を前に出すときはコンマで区切る。
+もし明日雨が降れば、私は家にいます。|If it rains tomorrow, I will stay home.;I will stay home if it rains tomorrow.;If it rains tomorrow, I will stay at home.;I will stay at home if it rains tomorrow.|【オリジナル問題（英検4級レベル）】条件を表す if の中では、未来のことでも現在形（rains）を使う。will rain は誤り。
+私はおなかがすいていたので、たくさん食べました。|I ate a lot because I was hungry.;Because I was hungry, I ate a lot.;I was hungry, so I ate a lot.|【オリジナル問題（英検4級レベル）】because＋理由。「〜なので…」は so を使って言いかえられる。
+私は彼が正しいと思います。|I think that he is right.;I think he is right.|【オリジナル問題（英検4級レベル）】I think (that) 〜で「〜だと思う」。この that は省略できる。
+あなたが忙しいなら、私が手伝います。|If you are busy, I will help you.;I will help you if you are busy.|【オリジナル問題（英検4級レベル）】if＋主語＋動詞で「もし〜なら」。
+彼女は若いころ、パリに住んでいました。|She lived in Paris when she was young.;When she was young, she lived in Paris.|【オリジナル問題（英検4級レベル）】when she was young で「彼女が若かったころ」。
+私は彼女が来ることを知っています。|I know that she will come.;I know she will come.;I know that she is coming.;I know she is coming.|【オリジナル問題（英検4級レベル）】know that 〜で「〜ということを知っている」。that は省略できる。
+疲れていたので、私は早く寝ました。|I went to bed early because I was tired.;Because I was tired, I went to bed early.;I was tired, so I went to bed early.|【オリジナル問題（英検4級レベル）】because＋理由。主語を省略せず because I was tired とする。
+`});
+UNITS.push({id:17, grade:2, title:"There is / are 構文", q:`
+パンケーキを作りたいのですが、家に卵がありません。|I want to make pancakes, but there are no eggs at home.;I want to make pancakes, but there are not any eggs at home.;I want to make pancakes, but we do not have any eggs at home.|【令和8年度第1回 英検4級出題をリメイク】There are no 〜で「〜が1つもない」。
+雨の日にサッカーの練習はありますか。|Is there soccer practice on rainy days?;Do we have soccer practice on rainy days?|【令和8年度第2回 英検4級出題をリメイク】Is there 〜? practice は数えられない名詞として使う。
+あの店にはたくさんの種類のアイスクリームがあります。|There are many kinds of ice cream at that shop.;That shop has many kinds of ice cream.;There are many kinds of ice cream at that store.|【令和8年度第2回 英検4級出題をリメイク】many kinds of 〜で「たくさんの種類の〜」。
+机の上に辞書が1冊あります。|There is a dictionary on the desk.|【オリジナル問題（英検4級レベル）】There is＋単数名詞＋場所。「〜の上に」は on。
+私たちの町には公園が3つあります。|There are three parks in our town.;Our town has three parks.|【オリジナル問題（英検4級レベル）】後ろの名詞が複数なので There are。
+箱の中に何がありますか。|What is in the box?;What is there in the box?|【オリジナル問題（英検4級レベル）】what が主語になる What is in 〜? の形が自然。
+その部屋にはだれもいませんでした。|There was nobody in the room.;There was no one in the room.;There was not anyone in the room.|【オリジナル問題（英検4級レベル）】過去なので There was。nobody＝no one（だれも〜ない）。
+あなたの学校には生徒が何人いますか。|How many students are there in your school?;How many students are there at your school?;How many students does your school have?|【オリジナル問題（英検4級レベル）】How many＋複数名詞＋are there 〜? の形。
+この近くに郵便局はありますか。|Is there a post office near here?;Is there a post office around here?|【オリジナル問題（英検4級レベル）】疑問文は Is there 〜? 答えは Yes, there is. / No, there isn't.
+冷蔵庫の中に牛乳が少しあります。|There is some milk in the fridge.;There is a little milk in the fridge.|【オリジナル問題（英検4級レベル）】milk は数えられない名詞なので There is。「少し」は some / a little。
+昔、この丘の上に城がありました。|There was a castle on this hill a long time ago.;There was a castle on this hill long ago.;A long time ago, there was a castle on this hill.;Long ago, there was a castle on this hill.|【オリジナル問題（英検4級レベル）】過去なので There was。「昔」は a long time ago / long ago。
+1週間は7日あります。|There are seven days in a week.;A week has seven days.|【オリジナル問題（英検4級レベル）】There are＋複数名詞。in a week で「1週間に」。
+公園にはたくさんの子どもたちがいました。|There were a lot of children in the park.;There were many children in the park.|【オリジナル問題（英検4級レベル）】children は複数なので There were。
+壁に1枚の絵がかかっています。|There is a picture on the wall.;There is a painting on the wall.|【オリジナル問題（英検4級レベル）】壁に接している場合も on を使う。
+その箱の中には何もありませんでした。|There was nothing in the box.;There was not anything in the box.|【オリジナル問題（英検4級レベル）】nothing＝not anything（何も〜ない）。
+`});
+UNITS.push({id:18, grade:2, title:"比較（比較級・最上級・as 〜 as）", q:`
+りんごはバナナより安いです。|Apples are cheaper than bananas.|【令和8年度第1回 英検4級出題をリメイク】cheap → cheaper＋than。
+チョコレートケーキとレモンケーキでは、どちらが好きですか。|Which do you like better, chocolate cake or lemon cake?|【令和8年度第2回 英検4級出題をリメイク】Which do you like better, A or B?
+この動物園でいちばん年をとっている動物はどれですか。|Which is the oldest animal in this zoo?;What is the oldest animal in this zoo?|【令和7年度第3回 英検4級出題をリメイク】the＋最上級＋in 〜。
+山の頂上はふもとよりずっと涼しいです。|It is much cooler at the top of the mountain than at the bottom.;The top of the mountain is much cooler than the bottom.;It is much cooler on the top of the mountain than at the bottom.|【令和8年度第2回 英検3級出題をリメイク】比較級を強めるのは much。
+私の兄は父より背が高いです。|My brother is taller than my father.|【オリジナル問題（英検4級レベル）】比較級は形容詞＋er＋than。tall → taller。
+富士山は日本でいちばん高い山です。|Mt. Fuji is the highest mountain in Japan.|【オリジナル問題（英検4級レベル）】最上級は the＋〜est。場所・範囲を表すときは in Japan。
+この本はあの本よりおもしろいです。|This book is more interesting than that one.;This book is more interesting than that book.|【オリジナル問題（英検4級レベル）】つづりの長い形容詞は more を前に置いて比較級にする。
+ケンはクラスでいちばん速く走ります。|Ken runs the fastest in his class.;Ken runs the fastest in the class.;Ken is the fastest runner in his class.|【オリジナル問題（英検4級レベル）】副詞の最上級。in his class（クラスの中で）。
+私の自転車はあなたのと同じくらい新しいです。|My bike is as new as yours.|【オリジナル問題（英検4級レベル）】as＋原級＋as で「…と同じくらい〜」。yours＝your bike。
+私は夏より冬のほうが好きです。|I like winter better than summer.;I like winter more than summer.|【オリジナル問題（英検4級レベル）】like A better than B で「BよりAが好き」。
+この問題はすべての中でいちばん難しいです。|This question is the most difficult of all.;This problem is the most difficult of all.|【オリジナル問題（英検4級レベル）】difficult は長い語なので the most difficult。of all（全部の中で）は of を使う。
+東京は大阪より大きいです。|Tokyo is bigger than Osaka.;Tokyo is larger than Osaka.|【オリジナル問題（英検4級レベル）】big は g を重ねて bigger。
+彼女は私ほど早く起きません。|She does not get up as early as I do.;She does not get up as early as me.;She does not get up as early as I.|【オリジナル問題（英検4級レベル）】not as 〜 as … で「…ほど〜ない」。
+あなたは何のスポーツがいちばん好きですか。|What sport do you like the best?;Which sport do you like the best?|【オリジナル問題（英検4級レベル）】like 〜 the best で「〜がいちばん好き」。
+今日は昨日より暖かいです。|It is warmer today than yesterday.;Today is warmer than yesterday.;It is warmer today than it was yesterday.|【オリジナル問題（英検4級レベル）】warm → warmer。天気・寒暖の主語は it。
+`});
+UNITS.push({id:19, grade:2, title:"受け身（受動態）", q:`
+あの建物はこの市のシンボルとして知られています。|That building is known as a symbol of this city.;That building is known as the symbol of this city.|【令和8年度第1回 英検3級出題をリメイク】be known as 〜で「〜として知られている」。
+この本は多くの人に読まれています。|This book is read by many people.|【オリジナル問題（英検4級レベル）】受け身は be動詞＋過去分詞。read の過去分詞は read（発音は「レッド」）。
+英語は多くの国で話されています。|English is spoken in many countries.|【オリジナル問題（英検4級レベル）】speak の過去分詞は spoken。だれが話すかは明らかなので by 〜は省く。
+この寺は約500年前に建てられました。|This temple was built about five hundred years ago.;This temple was built about 500 years ago.|【オリジナル問題（英検4級レベル）】過去の受け身は was / were＋過去分詞。build → built。
+その窓はトムによって割られました。|The window was broken by Tom.|【オリジナル問題（英検4級レベル）】break → broken。「〜によって」は by 〜。
+その手紙は英語で書かれていました。|The letter was written in English.|【オリジナル問題（英検4級レベル）】write → written。「英語で」は in English。
+この部屋は毎日そうじされます。|This room is cleaned every day.|【オリジナル問題（英検4級レベル）】be動詞＋過去分詞 cleaned。
+あなたはそのパーティーに招待されましたか。|Were you invited to the party?|【オリジナル問題（英検4級レベル）】受け身の疑問文は be動詞を主語の前に。invite 人 to 〜。
+日本ではたくさんの車が作られています。|Many cars are made in Japan.;A lot of cars are made in Japan.|【オリジナル問題（英検4級レベル）】cars は複数なので are made。
+その歌は若い人たちに愛されています。|The song is loved by young people.;That song is loved by young people.|【オリジナル問題（英検4級レベル）】be loved by 〜で「〜に愛されている」。
+このケーキは私の母によって作られました。|This cake was made by my mother.|【オリジナル問題（英検4級レベル）】make → made。過去なので was。
+その山は雪でおおわれています。|The mountain is covered with snow.;That mountain is covered with snow.|【オリジナル問題（英検4級レベル）】be covered with 〜で「〜でおおわれている」（by 以外の前置詞をとる受け身）。
+この写真はどこでとられましたか。|Where was this picture taken?|【オリジナル問題（英検4級レベル）】Where＋was＋主語＋過去分詞？ take → taken。
+その試合は中止されませんでした。|The game was not canceled.;The game was not cancelled.;The match was not canceled.;The match was not cancelled.|【オリジナル問題（英検4級レベル）】受け身の否定は be動詞の後ろに not。
+彼女の名前は世界中で知られています。|Her name is known all over the world.;Her name is known around the world.;Her name is known throughout the world.|【オリジナル問題（英検4級レベル）】know → known。all over the world で「世界中で」。
+`});
+UNITS.push({id:20, grade:2, title:"文型（SVOO・SVOC）", q:`
+このスープは塩辛すぎます。|This soup tastes too salty.;This soup is too salty.|【令和8年度第1回 英検3級出題をリメイク】taste＋形容詞で「〜な味がする」（SVC）。
+DVDを何枚か貸してくれませんか。|Will you lend me some DVDs?;Can you lend me some DVDs?;Could you lend me some DVDs?|【令和8年度第2回 英検3級出題をリメイク】lend 人 物で「人に物を貸す」（SVOO）。
+母が私たちにクッキーを焼いてくれました。|My mother baked us cookies.;My mother baked cookies for us.;My mother baked some cookies for us.|【令和7年度第3回 英検3級出題をリメイク】bake 人 物＝bake 物 for 人。
+父は私に新しい自転車を買ってくれました。|My father bought me a new bike.;My father bought a new bike for me.|【オリジナル問題（英検4級レベル）】buy 人 物（SVOO）で「人に物を買う」。言いかえると buy 物 for 人。
+私は彼女に手紙を送りました。|I sent her a letter.;I sent a letter to her.|【オリジナル問題（英検4級レベル）】send 人 物。言いかえると send 物 to 人。
+その知らせは私たちを幸せにしました。|The news made us happy.|【オリジナル問題（英検4級レベル）】make A B（SVOC）で「AをBにする」。
+私たちはその犬をシロと呼びます。|We call the dog Shiro.;We call that dog Shiro.|【オリジナル問題（英検4級レベル）】call A B で「AをBと呼ぶ」。
+先生は私たちに英語を教えてくれます。|Our teacher teaches us English.;Our teacher teaches English to us.;The teacher teaches us English.|【オリジナル問題（英検4級レベル）】teach 人 物。言いかえると teach 物 to 人。
+あなたの写真を私に見せてください。|Please show me your pictures.;Please show me your picture.;Please show your pictures to me.|【オリジナル問題（英検4級レベル）】show 人 物 で「人に物を見せる」。
+ドアを開けたままにしておいてください。|Please keep the door open.;Please leave the door open.|【オリジナル問題（英検4級レベル）】keep A B で「AをBのままにしておく」。この open は形容詞。
+彼女はとても幸せそうに見えます。|She looks very happy.|【オリジナル問題（英検4級レベル）】look＋形容詞で「〜に見える」（SVC）。
+祖母は私にその話をしてくれました。|My grandmother told me the story.;My grandmother told the story to me.;My grandmother told me that story.|【オリジナル問題（英検4級レベル）】tell 人 物 で「人に物（話）を伝える」。
+この歌はいつも私を元気にしてくれます。|This song always makes me happy.;This song always makes me cheerful.;This song always cheers me up.|【オリジナル問題（英検4級レベル）】make A B「AをBにする」。always は一般動詞の前。
+その花はいいにおいがします。|The flower smells good.;The flower smells nice.;The flowers smell good.;That flower smells good.|【オリジナル問題（英検4級レベル）】smell＋形容詞で「〜なにおいがする」（SVC）。
+彼は私にいくつか質問をしました。|He asked me some questions.;He asked me a few questions.|【オリジナル問題（英検4級レベル）】ask 人 物 で「人に物（質問）をたずねる」。
+`});
+</script>
+<script>
+// 中3の単元。1行1問：「日本語|正解;別解|解説」
+// 英検の公開過去問をリメイクした問題を先に、足りない分をオリジナル問題で補っている（src/merge.js で生成）
+var UNITS = window.UNITS = window.UNITS || [];
+UNITS.push({id:21, grade:3, title:"現在完了形（継続・経験・完了）", q:`
+あなたは今までにパリへ行ったことがありますか。|Have you ever been to Paris?|【令和8年度第1回 英検3級出題をリメイク】have been to 〜で「〜へ行ったことがある」。
+あなたはどのくらいここに住んでいるのですか。|How long have you lived here?;How long have you been living here?|【令和8年度第2回 英検3級出題をリメイク】継続の期間は How long have you＋過去分詞？
+私はブラウンさんほど親切な人に会ったことがありません。|I have never met a person as kind as Mr. Brown.;I have never met anyone as kind as Mr. Brown.;I have never met such a kind person as Mr. Brown.|【令和7年度第3回 英検3級出題をリメイク】経験の否定 have never＋過去分詞。as 〜 as …「…と同じくらい〜」。
+あなたは以前ハワイに行ったことがありますか。|Have you been to Hawaii before?;Have you ever been to Hawaii?|【令和7年度第3回 英検3級出題をリメイク】before（以前に）を文末に置く。
+私は10年間ずっとこの町に住んでいます。|I have lived in this town for ten years.;I have been living in this town for ten years.|【オリジナル問題（英検3級レベル）】現在完了は have＋過去分詞。for＋期間で「〜の間ずっと」（継続）。
+あなたは今までに京都を訪れたことがありますか。|Have you ever visited Kyoto?;Have you ever been to Kyoto?|【オリジナル問題（英検3級レベル）】経験をたずねるときは Have you ever＋過去分詞？ ever は「今までに」。
+私はちょうど宿題を終えたところです。|I have just finished my homework.;I have just finished doing my homework.|【オリジナル問題（英検3級レベル）】完了用法。just は have と過去分詞の間に置く。
+私は一度もパンダを見たことがありません。|I have never seen a panda.;I have never seen pandas.|【オリジナル問題（英検3級レベル）】never（一度も〜ない）は have と過去分詞の間。see → seen。
+彼は先週の月曜日からずっと病気です。|He has been sick since last Monday.;He has been ill since last Monday.|【オリジナル問題（英検3級レベル）】主語が三人称単数なので has。since＋起点で「〜からずっと」。
+電車はもう出発してしまいましたか。|Has the train left yet?;Has the train already left?|【オリジナル問題（英検3級レベル）】疑問文の「もう」はふつう yet（文末）。leave → left。
+私はまだ昼食を食べていません。|I have not eaten lunch yet.;I have not had lunch yet.|【オリジナル問題（英検3級レベル）】否定文の yet は「まだ」。eat → eaten。
+あなたはどのくらいの間、英語を勉強していますか。|How long have you studied English?;How long have you been studying English?|【オリジナル問題（英検3級レベル）】期間をたずねるのは How long have you＋過去分詞？
+私は北海道へ3回行ったことがあります。|I have been to Hokkaido three times.|【オリジナル問題（英検3級レベル）】「〜へ行ったことがある」は have been to 〜。回数は once・twice・three times。
+彼女はかぎをなくしてしまいました（今も見つかっていません）。|She has lost her key.;She has lost her keys.|【オリジナル問題（英検3級レベル）】「〜してしまった（今もその状態）」は結果を表す現在完了。lose → lost。
+私たちは子どものころからずっと友達です。|We have been friends since we were children.;We have been friends since we were kids.;We have been friends since childhood.|【オリジナル問題（英検3級レベル）】since＋主語＋動詞（過去形）でも「〜して以来」を表せる。
+`});
+UNITS.push({id:22, grade:3, title:"現在完了進行形", q:`
+私は朝からずっとこの本を読んでいます。|I have been reading this book since this morning.;I have been reading this book since morning.|【オリジナル問題（英検3級レベル）】動作が今も続いているときは have been＋〜ing（現在完了進行形）。
+雨が3日間降り続いています。|It has been raining for three days.|【オリジナル問題（英検3級レベル）】天気の主語 it なので has been raining。for＋期間。
+彼女は2時間ずっとピアノを練習しています。|She has been practicing the piano for two hours.|【オリジナル問題（英検3級レベル）】三単現なので has been＋〜ing。
+あなたはどのくらいの間、彼を待っているのですか。|How long have you been waiting for him?|【オリジナル問題（英検3級レベル）】How long have you been＋〜ing？ wait for 〜。
+私たちは午後1時からずっとサッカーをしています。|We have been playing soccer since one p.m.;We have been playing soccer since one in the afternoon.;We have been playing soccer since one o'clock.|【オリジナル問題（英検3級レベル）】since＋時刻で「〜時からずっと」。
+その赤ちゃんは1時間ずっと泣いています。|The baby has been crying for an hour.;The baby has been crying for one hour.|【オリジナル問題（英検3級レベル）】hour は母音の音で始まるので an hour。
+彼は今朝からずっとテレビを見ています。|He has been watching TV since this morning.|【オリジナル問題（英検3級レベル）】since this morning で「今朝から」。
+私の兄は3年間ずっと英語を勉強しています。|My brother has been studying English for three years.|【オリジナル問題（英検3級レベル）】for three years で「3年間」。
+あなたは何時間ずっとゲームをしているのですか。|How many hours have you been playing games?;How long have you been playing games?;How many hours have you been playing video games?|【オリジナル問題（英検3級レベル）】How many hours＋have you been＋〜ing？
+私たちは先月からずっと文化祭の準備をしています。|We have been preparing for the school festival since last month.;We have been getting ready for the school festival since last month.|【オリジナル問題（英検3級レベル）】prepare for 〜で「〜の準備をする」。since last month で「先月から」。
+彼らは1時間以上ずっと話し続けています。|They have been talking for more than an hour.;They have been talking for over an hour.|【オリジナル問題（英検3級レベル）】more than 〜で「〜より多く（以上）」。
+朝からずっと雪が降っています。|It has been snowing since this morning.;It has been snowing since morning.|【オリジナル問題（英検3級レベル）】天気の主語 it。snow は「雪が降る」という動詞にもなる。
+あなたは今朝からずっと何をしているのですか。|What have you been doing since this morning?|【オリジナル問題（英検3級レベル）】What have you been doing？ で「ずっと何をしているの？」。
+私の母は30分ずっと電話で話しています。|My mother has been talking on the phone for thirty minutes.;My mother has been talking on the phone for half an hour.|【オリジナル問題（英検3級レベル）】「電話で」は on the phone。30分＝half an hour とも言える。
+ケンは5歳のときからずっと空手を練習しています。|Ken has been practicing karate since he was five.;Ken has been practicing karate since he was five years old.|【オリジナル問題（英検3級レベル）】since＋主語＋過去形で「〜のときから」。
+`});
+UNITS.push({id:23, grade:3, title:"分詞の形容詞的用法（現在分詞・過去分詞）", q:`
+おもちゃで遊んでいる小さな子どもは私の弟です。|The little child playing with toys is my brother.;The little boy playing with toys is my brother.;The little child who is playing with toys is my brother.|【令和7年度第3回 英検4級出題をリメイク】playing with toys が the little child を後ろから修飾。
+桜の木の下で写真をとっている人たちを見てください。|Look at the people taking pictures under the cherry trees.;Look at the people taking photos under the cherry trees.|【令和8年度第2回 英検3級出題をリメイク】taking pictures 〜が the people を修飾。
+この市場で売られている地元の野菜は新鮮で安いです。|The local vegetables sold at this market are fresh and cheap.;The local vegetables sold in this market are fresh and cheap.|【令和8年度第2回 英検3級出題をリメイク】sold at this market（この市場で売られている）が vegetables を修飾。
+川で泳いでいる少年は私の弟です。|The boy swimming in the river is my brother.;The boy who is swimming in the river is my brother.|【オリジナル問題（英検3級レベル）】〜ing＋語句（swimming in the river）が後ろから the boy を修飾。文の動詞は is。
+これは100年前に建てられた家です。|This is a house built one hundred years ago.;This is a house built 100 years ago.;This is a house that was built 100 years ago.;This is a house which was built 100 years ago.|【オリジナル問題（英検3級レベル）】過去分詞＋語句（built 〜 ago）が後ろから a house を修飾し「〜された」の意味になる。
+あそこで眠っているねこを見て。|Look at the cat sleeping over there.;Look at the sleeping cat over there.|【オリジナル問題（英検3級レベル）】sleeping over there が後ろから the cat を修飾。
+彼は英語で書かれた本を読んでいます。|He is reading a book written in English.|【オリジナル問題（英検3級レベル）】written in English（英語で書かれた）が a book を修飾。
+割れた窓に気をつけて。|Be careful of the broken window.;Be careful with the broken window.;Watch out for the broken window.|【オリジナル問題（英検3級レベル）】分詞1語だけなら名詞の前に置く（the broken window）。
+ベンチに座っている女の子はだれですか。|Who is the girl sitting on the bench?|【オリジナル問題（英検3級レベル）】sitting on the bench が the girl を後ろから修飾。
+これは日本で作られた車です。|This is a car made in Japan.|【オリジナル問題（英検3級レベル）】made in Japan（日本で作られた）が a car を修飾。
+ピアノをひいている女性は私のおばです。|The woman playing the piano is my aunt.;The lady playing the piano is my aunt.|【オリジナル問題（英検3級レベル）】playing the piano が the woman を修飾。主語のかたまりは The woman 〜 piano まで。
+私は中古の自転車を買いました。|I bought a used bike.;I bought a secondhand bike.|【オリジナル問題（英検3級レベル）】used（使われた→中古の）は1語なので名詞の前。
+これはたくさんの子どもたちに愛されている歌です。|This is a song loved by many children.;This is a song loved by a lot of children.|【オリジナル問題（英検3級レベル）】loved by 〜（〜に愛されている）が a song を修飾。
+私は泣いている赤ちゃんを抱き上げました。|I picked up the crying baby.;I picked up the baby who was crying.;I picked the crying baby up.|【オリジナル問題（英検3級レベル）】crying 1語なので名詞の前に置く。
+あそこを走っている少年を知っていますか。|Do you know the boy running over there?;Do you know that boy running over there?|【オリジナル問題（英検3級レベル）】running over there が the boy を後ろから修飾。
+`});
+UNITS.push({id:24, grade:3, title:"関係代名詞（who / which / that）", q:`
+医者は病気の人々を助ける人です。|A doctor is a person who helps sick people.;A doctor is someone who helps sick people.;Doctors are people who help sick people.|【令和7年度第3回 英検4級出題をリメイク】主格の who。先行詞 a person に合わせて helps。
+これは買い物に行く時間がない人のためのサービスです。|This is a service for people who do not have time to go shopping.;This is a service for people who have no time to go shopping.|【令和8年度第2回 英検3級出題をリメイク】主格の who＋否定文。
+その両親は、銀メダルをとった娘を誇りに思っています。|The parents are proud of their daughter who won a silver medal.;The parents are proud of their daughter, who won a silver medal.|【令和8年度第2回 英検3級出題をリメイク】be proud of 〜で「〜を誇りに思う」。who won 〜が daughter を修飾。
+オリンピックに参加した選手たちは世界中から来ました。|The athletes who took part in the Olympics came from all over the world.;The athletes who joined the Olympics came from all over the world.|【令和7年度第3回 英検3級出題をリメイク】主格の who。take part in 〜で「〜に参加する」。
+私には京都に住んでいるおじがいます。|I have an uncle who lives in Kyoto.;I have an uncle that lives in Kyoto.|【オリジナル問題（英検3級レベル）】先行詞が人なら who（主格）。who の後ろの動詞は先行詞に合わせて lives。
+これは私が昨日買った本です。|This is the book which I bought yesterday.;This is the book that I bought yesterday.;This is the book I bought yesterday.|【オリジナル問題（英検3級レベル）】先行詞がものなら which / that。目的格の関係代名詞は省略できる。
+彼女は歌がとても上手な女の子です。|She is a girl who sings very well.;She is a girl that sings very well.;She is a girl who is very good at singing.|【オリジナル問題（英検3級レベル）】主格の who。動詞は先行詞 a girl に合わせて sings。
+私は青い目をしたねこを飼っています。|I have a cat which has blue eyes.;I have a cat that has blue eyes.;I have a cat with blue eyes.|【オリジナル問題（英検3級レベル）】先行詞が動物なら which / that。
+あなたが昨日会った男性は私の父です。|The man who you met yesterday is my father.;The man that you met yesterday is my father.;The man you met yesterday is my father.;The man whom you met yesterday is my father.|【オリジナル問題（英検3級レベル）】主語のかたまりは The man 〜 yesterday。文の動詞は is。
+これは駅へ行くバスです。|This is the bus which goes to the station.;This is the bus that goes to the station.|【オリジナル問題（英検3級レベル）】主格の which / that。動詞は先行詞 the bus に合わせて goes。
+兄がとった写真はとても美しいです。|The pictures which my brother took are very beautiful.;The pictures that my brother took are very beautiful.;The pictures my brother took are very beautiful.;The picture which my brother took is very beautiful.;The picture that my brother took is very beautiful.;The picture my brother took is very beautiful.|【オリジナル問題（英検3級レベル）】目的格の which / that（省略可）。主語が pictures なら are、picture なら is。
+英語を話せる生徒はいますか。|Are there any students who can speak English?;Is there a student who can speak English?;Are there any students that can speak English?|【オリジナル問題（英検3級レベル）】主格の who＋can＋原形。
+彼は私がいちばん尊敬している先生です。|He is the teacher that I respect the most.;He is the teacher who I respect the most.;He is the teacher I respect the most.|【オリジナル問題（英検3級レベル）】最上級などで先行詞が限定されるときは that がよく使われる。
+これは多くの人に読まれている小説です。|This is a novel which is read by many people.;This is a novel that is read by many people.;This is a novel read by many people.|【オリジナル問題（英検3級レベル）】関係代名詞の後ろに受け身を続けることもできる。
+私が昨日見た映画はわくわくしました。|The movie which I saw yesterday was exciting.;The movie that I saw yesterday was exciting.;The movie I saw yesterday was exciting.;The movie I watched yesterday was exciting.;The movie that I watched yesterday was exciting.;The movie which I watched yesterday was exciting.|【オリジナル問題（英検3級レベル）】「（ものが人を）わくわくさせる」は exciting。excited は「（人が）わくわくした」。
+`});
+UNITS.push({id:25, grade:3, title:"間接疑問文", q:`
+私は彼がどこに住んでいるか知りません。|I do not know where he lives.|【オリジナル問題（英検3級レベル）】文の中に疑問詞が入ると、疑問詞＋主語＋動詞の語順になる（where does he live とはしない）。
+あなたはこれが何か知っていますか。|Do you know what this is?|【オリジナル問題（英検3級レベル）】what this is の語順（what is this ではない）。
+彼女がいつ来るか教えてください。|Please tell me when she will come.;Please tell me when she is coming.|【オリジナル問題（英検3級レベル）】tell me＋疑問詞＋主語＋動詞。
+私はなぜ彼が怒っているのかわかりません。|I do not know why he is angry.;I do not understand why he is angry.|【オリジナル問題（英検3級レベル）】why he is angry の語順。
+あなたは彼女が何歳か知っていますか。|Do you know how old she is?|【オリジナル問題（英検3級レベル）】how old she is（how old is she ではない）。
+私はどちらの道を行けばいいかわかりません。|I do not know which way I should go.;I do not know which way to go.;I do not know which way I should take.|【オリジナル問題（英検3級レベル）】which way to go のように疑問詞＋to 不定詞でも表せる。
+あなたは昨日だれがここに来たか知っていますか。|Do you know who came here yesterday?|【オリジナル問題（英検3級レベル）】who が主語のときは、そのまま who came の語順になる。
+駅への行き方を教えてくれますか。|Can you tell me how to get to the station?;Could you tell me how to get to the station?;Can you tell me how I can get to the station?|【オリジナル問題（英検3級レベル）】how to 〜で「〜のしかた」。get to 〜で「〜に着く」。
+私は彼が何と言ったか覚えていません。|I do not remember what he said.|【オリジナル問題（英検3級レベル）】what he said の語順（what did he say ではない）。
+あなたはこのかばんがいくらだったか知っていますか。|Do you know how much this bag was?|【オリジナル問題（英検3級レベル）】how much this bag was の語順。
+私はそのお祭りがいつ始まるのか知りたいです。|I want to know when the festival starts.;I want to know when the festival will start.;I would like to know when the festival starts.|【オリジナル問題（英検3級レベル）】when the festival starts の語順。
+彼が何時に帰ってくるかわかりますか。|Do you know what time he will come back?;Do you know what time he will come home?;Do you know when he will come back?;Do you know what time he is coming back?|【オリジナル問題（英検3級レベル）】what time＋主語＋動詞の語順。
+私はあなたが何を考えているかわかります。|I know what you are thinking.;I understand what you are thinking.|【オリジナル問題（英検3級レベル）】what you are thinking の語順。
+あなたはこの漢字の読み方を知っていますか。|Do you know how to read this kanji?;Do you know how to read this kanji character?;Do you know how this kanji is read?|【オリジナル問題（英検3級レベル）】how to read で「読み方」。
+彼女がどこへ行ったのかだれも知りません。|Nobody knows where she went.;No one knows where she went.|【オリジナル問題（英検3級レベル）】nobody は単数扱いなので knows。where she went の語順。
+`});
+UNITS.push({id:26, grade:3, title:"It is 〜 for 人 to …", q:`
+ボランティア活動をすることは大切です。|It is important to do volunteer work.;It is important to do volunteer activities.|【令和8年度第2回 英検3級出題をリメイク】It is 〜 to …で「…することは〜だ」。
+隣の犬がうるさくて、私には眠るのが難しいです。|It is hard for me to sleep because the dog next door is noisy.;It is difficult for me to sleep because the dog next door is noisy.;The dog next door is noisy, so it is hard for me to sleep.|【令和7年度第3回 英検3級出題をリメイク】It is 〜 for 人 to …。
+私にとって英語を話すことは簡単ではありません。|It is not easy for me to speak English.|【オリジナル問題（英検3級レベル）】It is 〜 for 人 to＋原形で「人にとって…することは〜だ」。It は to 以下を指す。
+毎日運動することは大切です。|It is important to exercise every day.;It is important to get exercise every day.|【オリジナル問題（英検3級レベル）】for 人 はなくてもよい。It is important to 〜.
+彼にとってその問題を解くことは難しかったです。|It was difficult for him to solve the problem.;It was hard for him to solve the problem.|【オリジナル問題（英検3級レベル）】過去なので It was。for の後ろは目的格 him。
+外国の文化について学ぶことはおもしろいです。|It is interesting to learn about foreign cultures.;It is interesting to learn about other cultures.;It is interesting to learn foreign cultures.|【オリジナル問題（英検3級レベル）】It is interesting to 〜.
+私たちにとって環境を守ることは必要です。|It is necessary for us to protect the environment.;It is necessary for us to save the environment.|【オリジナル問題（英検3級レベル）】「環境」は the environment。for の後ろは目的格 us。
+夜に一人で外出するのは危険です。|It is dangerous to go out alone at night.;It is dangerous to go out at night alone.|【オリジナル問題（英検3級レベル）】go out で「外出する」。alone で「一人で」。
+あなたにとって早起きするのはたいへんですか。|Is it hard for you to get up early?;Is it difficult for you to get up early?|【オリジナル問題（英検3級レベル）】疑問文は Is it 〜 for 人 to …？
+子どもたちにとって海で泳ぐのは楽しいです。|It is fun for children to swim in the sea.;It is fun for children to swim in the ocean.|【オリジナル問題（英検3級レベル）】fun は「楽しいこと」という名詞だが It is fun 〜 の形でよく使う。
+その本を1日で読むのは不可能です。|It is impossible to read the book in a day.;It is impossible to read the book in one day.;It is impossible to read that book in a day.|【オリジナル問題（英検3級レベル）】impossible で「不可能な」。in a day で「1日で」。
+私にとって数学を勉強することはおもしろいです。|It is interesting for me to study math.;It is fun for me to study math.|【オリジナル問題（英検3級レベル）】for me の位置は形容詞のすぐ後ろ。
+他の人を助けることはすばらしいことです。|It is wonderful to help others.;It is wonderful to help other people.;It is great to help others.;It is great to help other people.|【オリジナル問題（英検3級レベル）】others＝other people（他の人々）。
+私たちにとって、毎日英語を聞くことは役に立ちます。|It is useful for us to listen to English every day.;It is helpful for us to listen to English every day.;It is good for us to listen to English every day.|【オリジナル問題（英検3級レベル）】listen to の to を忘れずに。
+彼女にとってピアノをひくことは簡単でした。|It was easy for her to play the piano.|【オリジナル問題（英検3級レベル）】過去なので It was。for の後ろは目的格 her。
+`});
+UNITS.push({id:27, grade:3, title:"原形不定詞（let / make / help 人 〜）", q:`
+テレビを2階へ運ぶのを手伝ってくれませんか。|Can you help me carry the TV upstairs?;Could you help me carry the TV upstairs?;Can you help me to carry the TV upstairs?|【令和8年度第1回 英検3級出題をリメイク】help 人＋原形で「人が〜するのを手伝う」。
+母は私を友達の家に泊まらせてくれました。|My mother let me stay at my friend's house.|【オリジナル問題（英検3級レベル）】let 人＋原形で「（望みどおり）人に〜させてあげる」。let の過去形も let。
+先生は私たちに教室をそうじさせました。|The teacher made us clean the classroom.;Our teacher made us clean the classroom.|【オリジナル問題（英検3級レベル）】make 人＋原形で「（強制的に）人に〜させる」。to clean ではなく clean。
+私は弟が宿題をするのを手伝いました。|I helped my brother do his homework.;I helped my brother with his homework.;I helped my brother to do his homework.|【オリジナル問題（英検3級レベル）】help 人＋原形で「人が〜するのを手伝う」。help 人 with 物 の形もある。
+あなたの写真を見させてください。|Let me see your pictures.;Let me see your picture.;Let me look at your pictures.|【オリジナル問題（英検3級レベル）】Let me＋原形で「私に〜させて」。
+自己紹介をさせてください。|Let me introduce myself.|【オリジナル問題（英検3級レベル）】introduce myself で「自己紹介する」。スピーチの最初の決まり文句。
+その映画は私を泣かせました。|The movie made me cry.;That movie made me cry.|【オリジナル問題（英検3級レベル）】make 人＋原形。cried にしない。
+彼女は私がその箱を運ぶのを手伝ってくれました。|She helped me carry the box.;She helped me to carry the box.|【オリジナル問題（英検3級レベル）】help 人＋原形（to をつけてもよい）。
+父は私に車を運転させてくれません。|My father does not let me drive his car.;My father does not let me drive the car.;My father will not let me drive his car.|【オリジナル問題（英検3級レベル）】三単現の否定 doesn't let 人＋原形。
+その話は私を笑わせました。|The story made me laugh.;That story made me laugh.|【オリジナル問題（英検3級レベル）】make 人 laugh で「人を笑わせる」。
+考えさせてください。|Let me think.;Let me think about it.|【オリジナル問題（英検3級レベル）】Let me think. は答えにつまったときに使う便利な表現。
+母は私に毎日ピアノを練習させます。|My mother makes me practice the piano every day.|【オリジナル問題（英検3級レベル）】三単現なので makes。後ろは原形の practice。
+だれがあなたにそれをさせたのですか。|Who made you do that?;Who made you do it?|【オリジナル問題（英検3級レベル）】who が主語なので Who made 〜?
+私はあなたが夢をかなえるのを手伝いたいです。|I want to help you make your dream come true.;I want to help you realize your dream.;I want to help you achieve your dream.|【オリジナル問題（英検3級レベル）】help 人＋原形。make one's dream come true で「夢をかなえる」。
+両親は私にその犬を飼わせてくれました。|My parents let me keep the dog.;My parents let me have the dog.|【オリジナル問題（英検3級レベル）】let 人＋原形。（ペットを）飼う＝keep / have。
+`});
+UNITS.push({id:28, grade:3, title:"仮定法過去（I wish / If I were）", q:`
+私が鳥だったらいいのになあ。|I wish I were a bird.;I wish I was a bird.|【オリジナル問題（英検3級レベル）】現実とちがう願望は I wish＋主語＋過去形。be動詞は主語に関係なく were を使うのが基本。
+もし私があなたなら、そんなことはしないでしょう。|If I were you, I would not do that.;If I were you, I would not do such a thing.;I would not do that if I were you.|【オリジナル問題（英検3級レベル）】If＋主語＋過去形, 主語＋would＋原形。助言するときの決まり文句。
+もしお金がたくさんあれば、世界中を旅するのに。|If I had a lot of money, I would travel around the world.;I would travel around the world if I had a lot of money.;If I had a lot of money, I would travel all over the world.|【オリジナル問題（英検3級レベル）】現在の事実に反する仮定は過去形 had。後半は would＋原形。
+ピアノがひけたらいいのに。|I wish I could play the piano.|【オリジナル問題（英検3級レベル）】「〜できたらいいのに」は I wish I could＋原形。
+もし時間があれば、あなたを手伝えるのに。|If I had time, I could help you.;I could help you if I had time.;If I had time, I would help you.;I would help you if I had time.|【オリジナル問題（英検3級レベル）】「〜できるのに」は could＋原形。
+私に兄弟がいればいいのになあ。|I wish I had a brother.;I wish I had brothers.;I wish I had a brother or sister.|【オリジナル問題（英検3級レベル）】I wish＋過去形 had。
+もし今日が日曜日なら、一日中寝ているのに。|If it were Sunday today, I would sleep all day.;If today were Sunday, I would sleep all day.;If it was Sunday today, I would sleep all day.|【オリジナル問題（英検3級レベル）】be動詞は were。all day で「一日中」。
+もっと背が高ければいいのに。|I wish I were taller.;I wish I was taller.|【オリジナル問題（英検3級レベル）】I wish I were＋形容詞。比較級 taller を使う。
+もし彼の電話番号を知っていたら、彼に電話するのに。|If I knew his phone number, I would call him.;I would call him if I knew his phone number.;If I knew his telephone number, I would call him.|【オリジナル問題（英検3級レベル）】know の過去形 knew を使う。
+もし私が鳥なら、あなたのところへ飛んでいけるのに。|If I were a bird, I could fly to you.;I could fly to you if I were a bird.|【オリジナル問題（英検3級レベル）】could＋原形で「〜できるのに」。
+雨が降っていなければいいのになあ。|I wish it were not raining.;I wish it was not raining.;I wish it were not raining now.|【オリジナル問題（英検3級レベル）】I wish の後ろに過去進行形の否定を置く。
+もし車を持っていたら、海までドライブするのに。|If I had a car, I would drive to the sea.;If I had a car, I would drive to the beach.;If I had a car, I would go for a drive to the sea.|【オリジナル問題（英検3級レベル）】If I had 〜, I would＋原形。
+もしあなたが私の立場なら、どうしますか。|What would you do if you were me?;What would you do if you were in my position?;What would you do if you were in my place?;If you were me, what would you do?|【オリジナル問題（英検3級レベル）】What would you do if 〜? で「もし〜ならどうする？」。
+彼がここにいればいいのに。|I wish he were here.;I wish he was here.|【オリジナル問題（英検3級レベル）】主語が he でも were を使うのが基本。
+もし宿題がなければ、映画を見に行けるのに。|If I did not have homework, I could go to see a movie.;If I did not have homework, I could go to the movies.;If I had no homework, I could go to see a movie.;If I had no homework, I could go to the movies.;If I did not have any homework, I could go to the movies.;If I did not have any homework, I could go to see a movie.|【オリジナル問題（英検3級レベル）】否定の仮定は did not have（didn't have）。go to the movies で「映画を見に行く」。
+`});
+</script>
+<script>
+// ご褒美演出: 5単元クリアするごと（と全28単元クリア時）に、オリジナルキャラ「氷室 レイ」がくさいセリフで褒めてくれる
+// {n} = クリアした単元数
+window.PRAISE = {
+  name: '氷室 レイ',
+  steps: [5, 10, 15, 20, 25, 28],
+  lines: [
+    'もう{n}単元クリアしたのか……。君の書いた英文、ひとつ残らず俺の心に保存してある。主語は君、動詞は "shine"。それ以外の文型は、俺には思いつかない。',
+    '{n}単元……。気づいてたか？ 俺の気持ちはずっと現在進行形なんだ。I am thinking about you. ……今この瞬間も、ずっとね。',
+    '{n}単元達成。君の努力は受け身じゃない、まぎれもない能動態だ。……だが俺は違う。君に心を奪われた。完全に、受け身でね。',
+    '{n}単元。比較級で言わせてくれ。君は昨日の君より、ずっと輝いている。最上級で言うなら……君は、世界でいちばん俺の自慢だ。',
+    '{n}単元……。I have been waiting for this day. 君が最初の1問を解いたあの日から、ずっとね。これが現在完了進行形の、本当の使い方さ。',
+    '全{n}単元、制覇。……If I were a poet, I would write about you forever. でも詩人じゃなくてよかった。こうして直接言えるから。君は、最高だ。'
+  ]
+};
+
+// キャラのイラスト（オリジナルのSVG）。wink=true でウインク顔
+window.praiseSVG = function (wink) {
+  const eye = (cx, closed) => closed
+    ? `<path d="M${cx - 12},109 Q${cx},101 ${cx + 12},109" stroke="#1b2440" stroke-width="3" fill="none" stroke-linecap="round"/>`
+    : `<path d="M${cx - 13},107 Q${cx},96 ${cx + 13},105 Q${cx + 11},117 ${cx},118 Q${cx - 11},117 ${cx - 13},107Z" fill="#fff"/>
+       <ellipse cx="${cx}" cy="109" rx="7.5" ry="9" fill="url(#iris2)"/>
+       <ellipse cx="${cx}" cy="110.5" rx="3.6" ry="4.6" fill="#3b2208"/>
+       <circle cx="${cx - 2.8}" cy="105" r="2.8" fill="#fff"/><circle cx="${cx + 3}" cy="113.5" r="1.3" fill="#fff"/>
+       <path d="M${cx - 14},106 Q${cx},93 ${cx + 14},103" stroke="#121829" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+  return `
+<svg viewBox="0 0 200 250" xmlns="http://www.w3.org/2000/svg" class="praise-svg">
+  <defs>
+    <radialGradient id="glow2" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#d9f1ff"/><stop offset="1" stop-color="#d9f1ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="hair2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3c5a8f"/><stop offset=".55" stop-color="#1a2440"/><stop offset="1" stop-color="#0d1222"/></linearGradient>
+    <linearGradient id="iris2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8650c"/><stop offset="1" stop-color="#ffd166"/></linearGradient>
+  </defs>
+  <circle cx="100" cy="112" r="100" fill="url(#glow2)"/>
+  <!-- 体（白シャツ＋紺のベスト） -->
+  <path d="M28,250 Q34,196 78,182 L100,204 L122,182 Q166,196 172,250Z" fill="#f4f6fb"/>
+  <path d="M60,250 Q62,212 84,196 L100,226 L116,196 Q138,212 140,250Z" fill="#22305a"/>
+  <path d="M86,180 L100,206 L114,180 L108,174 L100,188 L92,174Z" fill="#fff"/>
+  <path d="M97,192 L103,192 L105,214 L100,220 L95,214Z" fill="#1d6fa5"/>
+  <rect x="89" y="150" width="22" height="30" fill="#f7dfd2"/>
+  <!-- 後ろ髪 -->
+  <path d="M50,104 Q44,44 102,34 Q158,42 152,104 L154,140 L140,124 L136,148 L118,132 L100,140 L82,132 L66,148 L62,124 L48,140Z" fill="url(#hair2)"/>
+  <!-- 顔 -->
+  <path d="M63,93 Q63,61 100,57 Q137,61 137,93 Q137,134 100,160 Q63,134 63,93Z" fill="#fde8de"/>
+  <ellipse cx="79" cy="127" rx="8" ry="3.5" fill="#ff9fb0" opacity=".4"/>
+  <ellipse cx="121" cy="127" rx="8" ry="3.5" fill="#ff9fb0" opacity=".4"/>
+  ${eye(81, false)}${eye(119, wink)}
+  <path d="M68,92 Q80,86 93,92" stroke="#1a2440" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <path d="M107,90 Q120,84 132,89" stroke="#1a2440" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <!-- メガネ -->
+  <rect x="66" y="98" width="30" height="22" rx="7" fill="none" stroke="#c9a34a" stroke-width="1.8"/>
+  <rect x="104" y="98" width="30" height="22" rx="7" fill="none" stroke="#c9a34a" stroke-width="1.8"/>
+  <path d="M96,106 Q100,103 104,106" stroke="#c9a34a" stroke-width="1.8" fill="none"/>
+  <path d="M101,119 L98,130 L102,131" stroke="#e0b4a4" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <path d="M90,142 Q101,148 112,139" stroke="#b9505f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <!-- 前髪（右に流す） -->
+  <path d="M54,100 Q48,44 104,38 Q152,42 148,92 L140,74 L136,96 L126,70 L112,90 L114,64 L96,86 L92,62 L78,92 L76,66 L64,100Z" fill="url(#hair2)"/>
+  <path d="M84,44 Q104,36 128,46" stroke="#6f8fc7" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+  <!-- 青い薔薇と万年筆 -->
+  <g transform="translate(152,204)">
+    <path d="M-2,8 L-12,42" stroke="#2f7d3a" stroke-width="3"/>
+    <path d="M-7,24 Q-19,18 -21,26 Q-13,30 -7,24Z" fill="#3e9a4b"/>
+    <circle r="12" fill="#2f6fd6"/><path d="M-6,-2 Q0,-9 6,-2 Q2,4 -3,1 Q-1,-3 3,-1" stroke="#163f86" stroke-width="1.6" fill="none"/>
+  </g>
+  <g transform="translate(46,214) rotate(-35)">
+    <rect x="-3" y="-22" width="6" height="34" rx="2" fill="#1a2440"/><rect x="-3" y="-6" width="6" height="3" fill="#c9a34a"/>
+    <path d="M-3,12 L0,22 L3,12Z" fill="#c9a34a"/>
+  </g>
+  <!-- きらめき -->
+  <g fill="#fff6a8">
+    <path d="M30,50 l3,9 9,3 -9,3 -3,9 -3,-9 -9,-3 9,-3Z"/>
+    <path d="M170,60 l2,6 6,2 -6,2 -2,6 -2,-6 -6,-2 6,-2Z"/>
+    <path d="M164,150 l2.5,7 7,2.5 -7,2.5 -2.5,7 -2.5,-7 -7,-2.5 7,-2.5Z"/>
+  </g>
+</svg>`;
+};
+</script>
+<script>
+// ===== データの読み込み =====
+const QUESTIONS = {};   // id -> {id, unit, n, ja, answers[], exp}
+UNITS.forEach(u => {
+  u.items = u.q.trim().split('\n').map((line, i) => {
+    const [ja, ans, exp] = line.split('|');
+    const q = { id: u.id + '-' + (i + 1), unit: u.id, n: i + 1, ja: ja.trim(), answers: ans.split(';').map(s => s.trim()).filter(Boolean), exp: (exp || '').trim() };
+    QUESTIONS[q.id] = q;
+    return q.id;
+  });
+});
+const UNIT = Object.fromEntries(UNITS.map(u => [u.id, u]));
+
+// ===== 保存 =====
+const STORE_KEY = 'eisakubun_v1';
+let S = { mode: (window.SpeechRecognition || window.webkitSpeechRecognition) ? 'voice' : 'type', sound: true, grade: 1, q: {}, best: {}, total: { ok: 0, ng: 0 } };
+try { const s = JSON.parse(localStorage.getItem(STORE_KEY)); if (s) S = Object.assign(S, s); } catch (e) {}
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+function rec(id) { return S.q[id] || (S.q[id] = { ok: 0, ng: 0, last: null }); }
+
+// ===== 英文の判定 =====
+const NUM = { zero:0, one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12, thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19, twenty:20, thirty:30, forty:40, fifty:50, sixty:60, seventy:70, eighty:80, ninety:90 };
+const SYN = { bicycle:'bike', bicycles:'bikes', photo:'picture', photos:'pictures', refrigerator:'fridge', mom:'mother', dad:'father', kids:'children', mt:'mount', mathematics:'math', maths:'math', ok:'okay' };
+function norm(s) {
+  s = s.normalize('NFKC').toLowerCase().replace(/[’‘`´]/g, "'").replace(/[“”]/g, '"').replace(/-/g, ' ');
+  s = s.replace(/\bcan't\b/g, 'can not').replace(/\bcannot\b/g, 'can not').replace(/\bwon't\b/g, 'will not')
+       .replace(/\b(\w+)n't\b/g, '$1 not').replace(/\bi'm\b/g, 'i am')
+       .replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have').replace(/'ll\b/g, ' will').replace(/'d\b/g, ' would')
+       .replace(/\b(he|she|it|that|there|what|who|where|here|how|this)'s been\b/g, '$1 has been')
+       .replace(/\b(he|she|it|that|there|what|who|where|here|how|this)'s\b/g, '$1 is')
+       .replace(/\bo'?clock\b/g, ' ');
+  s = s.replace(/[.,!?;:"()\[\]「」、。！？]/g, ' ').replace(/'/g, '');
+  let w = s.split(/\s+/).filter(Boolean).filter(t => t !== 'please')
+           .map(t => (t in NUM ? String(NUM[t]) : (SYN[t] || t)));
+  s = ' ' + w.join(' ') + ' ';
+  s = s.replace(/ a hundred /g, ' 100 ').replace(/ (\d+) hundred /g, (m, n) => ' ' + (n * 100) + ' ')
+       .replace(/ (a lot of|lots of) /g, ' many ').replace(/ the (best|most) /g, ' $1 ')
+       .replace(/ (older|younger|big|little) (brother|sister)/g, ' $2')
+       .replace(/ (\d+) years old /g, ' $1 ').replace(/ united states /g, ' us ').replace(/ u s a? /g, ' us ');
+  return s.trim().replace(/\s+/g, ' ');
+}
+function isCorrect(input, q) { const n = norm(input); return n.length > 0 && q.answers.some(a => norm(a) === n); }
+
+// 音声入力用のゆるい判定：同音語のゆれ（to/two/too など）と、人名・地名の聞き取りちがいを許す
+const HOMO = [['to', 'too', '2'], ['for', '4'], ['ate', '8'], ['know', 'no'], ['knew', 'new'], ['hear', 'here'], ['see', 'sea'], ['buy', 'by', 'bye'],
+  ['won', '1'], ['week', 'weak'], ['meet', 'meat'], ['peace', 'piece'], ['right', 'write'], ['their', 'there', 'they are'], ['its', 'it is'], ['wood', 'would'], ['whose', 'who is'], ['your', 'you are']];
+const HOMO_MAP = {}; HOMO.forEach(g => g.forEach(w => HOMO_MAP[w] = g[0]));
+function voiceNorm(s) {
+  let t = ' ' + norm(s) + ' ';
+  HOMO.forEach(g => g.forEach(w => { if (w.includes(' ')) t = t.split(' ' + w + ' ').join(' ' + g[0] + ' '); }));
+  return t.trim().split(' ').map(w => HOMO_MAP[w] || w);
+}
+function properNouns(a) {
+  const set = new Set();
+  a.split(/(?<=[.?!])\s+/).forEach(sent => sent.split(/\s+/).forEach((w, i) => {
+    const c = w.replace(/[^A-Za-z']/g, '');
+    if (i > 0 && /^[A-Z][a-z]/.test(c)) norm(c).split(' ').forEach(x => set.add(x));
+  }));
+  return set;
+}
+function isCorrectVoice(input, q) {
+  const u = voiceNorm(input);
+  if (!u.join('')) return false;
+  return q.answers.some(a => {
+    const pn = properNouns(a), c = voiceNorm(a);
+    return c.length === u.length && c.every((w, i) => w === u[i] || pn.has(w));
+  });
+}
+
+// 間違いの箇所表示（単語単位のLCS）
+function lcs(a, b) {
+  const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--)
+    dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  return dp;
+}
+function diffHtml(input, q) {
+  const u = norm(input).split(' ').filter(Boolean);
+  let best = null;
+  q.answers.forEach(a => {
+    const c = norm(a).split(' ');
+    const dp = lcs(u, c), score = dp[0][0] / Math.max(u.length, c.length);
+    if (!best || score > best.score) best = { c, dp, score };
+  });
+  if (!best || !u.length) return '';
+  const { c, dp } = best; let i = 0, j = 0; const out = [];
+  while (i < u.length || j < c.length) {
+    if (i < u.length && j < c.length && u[i] === c[j]) { out.push(esc(c[j])); i++; j++; }
+    else if (j < c.length && (i >= u.length || dp[i][j + 1] >= dp[i + 1][j])) { out.push('<ins>' + esc(c[j]) + '</ins>'); j++; }
+    else { out.push('<del>' + esc(u[i]) + '</del>'); i++; }
+  }
+  return out.join(' ');
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function tilesOf(q) { return q.answers[0].split(/\s+/).map(w => w.replace(/^[.,!?]+|[.,!?]+$/g, '')).filter(Boolean); }
+
+// ===== 音声入力（Web Speech API） =====
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+// Claude のアーティファクトとして開いたときはマイクが使えないので、dictation（Claude の音声入力）を使う
+const IN_CLAUDE = !!(window.claude && window.claude.use);
+let DICT = null, SAMPLE = null, aiOff = false;
+function voiceOK() { return !!DICT || (!!SR && !IN_CLAUDE); }
+function curMode() { return S.mode === 'voice' && !voiceOK() ? 'type' : S.mode; }
+function rerenderKeep() { const inp = document.getElementById('ans'); if (inp && sess) sess.input = inp.value; if (view !== 'quiz' || !sess || sess.state !== 'ask' || !listening) render(); }
+if (IN_CLAUDE) {
+  window.claude.use('sample').then(s => { SAMPLE = s; if (s && view === 'quiz' && sess && sess.state === 'shown') render(); }).catch(() => {});
+  window.claude.use('dictation').then(d => {
+    if (!d) return; DICT = d;
+    let finalText = '';
+    d.onPartial(({ text }) => { const inp = document.getElementById('ans'); if (inp) inp.value = (finalText + ' ' + text).trim(); });
+    d.onFinal(({ text }) => { finalText = (finalText + ' ' + text).trim(); const inp = document.getElementById('ans'); if (inp) inp.value = finalText; });
+    d.onState(({ state }) => {
+      if (state === 'listening') return;
+      if (!listening) return;
+      listening = false;
+      const t = finalText; finalText = '';
+      if (sess && sess.state === 'ask' && sess.dictQid === sess.ids[sess.i]) finishVoice(t ? [t] : [], QUESTIONS[sess.dictQid]);
+    });
+    DICT._reset = () => { finalText = ''; };
+    rerenderKeep();
+  }).catch(() => {});
+}
+function finishVoice(alts, q) {
+  if (!alts.length || !alts.join('').trim()) { if (!sess.vmsg) sess.vmsg = '声が聞き取れませんでした。もう一度どうぞ。'; render(); return; }
+  const hit = alts.find(a => isCorrectVoice(a, q) || isCorrect(a, q));
+  sess.tries = (sess.tries || 0) + 1;
+  if (hit) { judge(hit.trim()); return; }
+  sess.input = alts[0].trim();
+  if (sess.tries >= 2) { judge(sess.input); return; }
+  sess.vmsg = '🤔 正解と少しちがうようです。もう一度話すか、下の英文を直して判定してね（次に話すと自動で判定します）';
+  render();
+}
+let rec_ = null, listening = false;
+function stopMic() { if (DICT && listening) { listening = false; DICT.stop().catch(() => {}); } listening = false; if (rec_) { try { rec_.abort(); } catch (e) {} rec_ = null; } }
+function setVmsg(t) { sess.vmsg = t; const el = document.getElementById('vmsg'); if (el) el.textContent = t; }
+function toggleMic() {
+  if (DICT) {
+    if (!sess || sess.state !== 'ask') return;
+    if (listening) { DICT.stop().catch(() => {}); return; }
+    DICT._reset(); sess.dictQid = sess.ids[sess.i]; sess.vmsg = '';
+    DICT.start().catch(e => { listening = false; sess.vmsg = e && e.code === 'not_granted' ? 'マイクの使用が許可されませんでした。「入力」モードで答えてね。' : '音声入力を開始できませんでした。もう一度タップしてね。'; render(); });
+    listening = true; render(); return;
+  }
+  if (listening) { stopMic(); render(); return; }
+  if (!SR || !sess || sess.state !== 'ask') return;
+  const q = QUESTIONS[sess.ids[sess.i]], qid = q.id;
+  const r = new SR(); rec_ = r;
+  r.lang = 'en-US'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  let finalAlts = null;
+  r.onresult = e => {
+    const res = e.results[e.results.length - 1];
+    const txt = Array.from(e.results).map(x => x[0].transcript).join(' ').trim();
+    const inp = document.getElementById('ans'); if (inp) inp.value = txt;
+    if (res.isFinal) finalAlts = Array.from(res).map(a => (e.results.length > 1 ? Array.from(e.results).slice(0, -1).map(x => x[0].transcript).join(' ') + ' ' : '') + a.transcript);
+  };
+  r.onerror = e => {
+    if (rec_ !== r) return;
+    listening = false; rec_ = null;
+    sess.vmsg = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'マイクの使用が許可されていません。ブラウザの設定でマイクを許可してください。'
+      : e.error === 'no-speech' ? '声が聞き取れませんでした。もう一度どうぞ。'
+      : e.error === 'network' ? '音声認識に接続できませんでした（インターネット接続が必要です）。'
+      : e.error === 'aborted' ? '' : '音声認識でエラーが出ました（' + e.error + '）。';
+    render();
+  };
+  r.onend = () => {
+    if (rec_ !== r) return;
+    listening = false; rec_ = null;
+    if (!sess || sess.state !== 'ask' || sess.ids[sess.i] !== qid) return;
+    finishVoice(finalAlts || [], q);
+  };
+  try { r.start(); listening = true; sess.vmsg = ''; } catch (e) { listening = false; rec_ = null; sess.vmsg = '音声認識を開始できませんでした。'; }
+  render();
+}
+
+// ===== AI先生の添削（Claude のアーティファクトで開いたときだけ。使う人の Claude アカウントで動く） =====
+// Claude の外（Webサイト・ファイル）では、問題と答えを入れた添削依頼文をコピーして claude.ai を開く（使う人の無料アカウントで添削）
+function aiPrompt(q) {
+  return `あなたは中学生に英作文を教えるやさしい先生です。次の和文英訳を添削してください。
+【日本語】${q.ja}
+【学習中の文法】${UNIT[q.unit].title}
+【私の答え】${sess.given}
+【模範解答】${q.answers.join(' / ')}
+大文字・小文字、句読点、短縮形のちがいは気にしないでください。模範解答とちがっても、意味が正しく自然な英語なら正解にしてください。
+次の順で、中学生にわかるやさしい日本語で短く答えてください。
+1. 判定（正解／おしい／不正解）
+2. ひとこと（良い点か直す点）
+3. 直した英文
+4. ほかの言い方（2つ）`;
+}
+function copyText(t) {
+  try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).catch(() => fallbackCopy(t)); return; } } catch (e) {}
+  fallbackCopy(t);
+}
+function fallbackCopy(t) {
+  const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove();
+}
+function openClaude() {
+  const q = QUESTIONS[sess.ids[sess.i]]; copyText(aiPrompt(q)); sess.aiLink = true;
+  const el = document.getElementById('ainote'); if (el) el.style.display = 'block';
+}
+function aiHtml(q) {
+  if (!sess.given) return '';
+  if (!SAMPLE || aiOff) {
+    if (IN_CLAUDE) return '';
+    const url = 'https://claude.ai/new?q=' + encodeURIComponent(aiPrompt(q));
+    return `<a class="btn sub mt" style="text-align:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener" onclick="openClaude()">🤖 Claudeに${sess.ok ? 'ほかの言い方を聞く' : '添削してもらう'}</a>
+      <div id="ainote" class="muted mt" style="display:${sess.aiLink ? 'block' : 'none'}">Claude が開きます（無料アカウントでOK）。入力欄が空のときは、依頼文をコピーしてあるので長押し（または Ctrl+V）で貼り付けて送信してね。</div>`;
+  }
+  const a = sess.ai;
+  if (!a) return `<button class="btn sub mt" onclick="askAI()">🤖 AI先生に${sess.ok ? 'ほかの言い方を聞く' : '添削してもらう'}</button>`;
+  if (a.loading) return `<div class="box ai mt"><div class="lb">🤖 AI先生</div>考え中…</div>`;
+  if (a.error) return `<div class="box ai mt"><div class="lb">🤖 AI先生</div>${esc(a.error)}</div>`;
+  const r = a.result, vcls = r.verdict === '正解' ? 'ok' : 'ng';
+  return `<div class="box ai mt"><div class="lb">🤖 AI先生の添削</div>
+    <div><b class="${vcls === 'ok' ? 'okc' : 'ngc'}">${esc(r.verdict || '')}</b>　${esc(r.comment || '')}</div>
+    ${r.fixed && norm(r.fixed) !== norm(sess.given) ? `<div class="mt"><span class="lb">直すなら</span><br><b>${esc(r.fixed)}</b></div>` : ''}
+    ${(r.others || []).length ? `<div class="mt"><span class="lb">ほかの言い方</span><br>${r.others.slice(0, 3).map(esc).join('<br>')}</div>` : ''}
+    ${r.verdict === '正解' && !sess.ok ? `<button class="btn small mt" onclick="override()">AI先生の判定で正解にする</button>` : ''}</div>`;
+}
+async function askAI() {
+  const q = QUESTIONS[sess.ids[sess.i]], s = sess;
+  s.ai = { loading: true }; render();
+  const prompt = `あなたは中学生に英作文を教える、やさしい先生です。次の和文英訳の答えを添削してください。
+日本語: ${q.ja}
+学習中の文法: ${UNIT[q.unit].title}
+生徒の答え: ${s.given}
+模範解答: ${q.answers.join(' / ')}
+判定のルール: 大文字・小文字、句読点、短縮形のちがいは気にしない。日本語の意味を正しく表していて、文法的に正しく自然な英語なら、模範解答とちがっても「正解」。意味は合っているが小さな誤り（冠詞、三単現の s、時制、つづりなど）があるなら「おしい」。それ以外は「不正解」。
+次の形の JSON だけを返してください。説明文やコードブロックは不要です。
+{"verdict":"正解 か おしい か 不正解","comment":"中学生向けのやさしい日本語で70字以内。良い点か直す点","fixed":"生徒の答えを最小限だけ直した英文（正解ならそのまま）","others":["模範解答以外の自然な言い方を2つまで（英文のみ）"]}`;
+  try {
+    let r;
+    if (typeof SAMPLE.json === 'function') r = await SAMPLE.json(prompt, { modelTier: 'quick' });
+    else { const out = await SAMPLE(prompt, { modelTier: 'quick' }); r = JSON.parse(out.text.replace(/^[^{]*/, '').replace(/[^}]*$/, '')); }
+    if (!r || typeof r !== 'object') throw { code: 'bad' };
+    r.others = Array.isArray(r.others) ? r.others.filter(x => typeof x === 'string') : [];
+    s.ai = { result: { verdict: String(r.verdict || ''), comment: String(r.comment || ''), fixed: String(r.fixed || ''), others: r.others } };
+  } catch (e) {
+    const c = e && e.code;
+    if (c === 'not_granted') { aiOff = true; s.ai = null; }
+    else s.ai = { error: c === 'rate_limited' ? 'AI先生は今、回数の上限に達しています。しばらくしてからまた聞いてね。上の「別解」も参考にしてください。' : 'AI先生に聞けませんでした。もう一度ためすか、上の「別解」を参考にしてください。' };
+  }
+  if (sess === s && s.state === 'shown') render();
+}
+
+// ===== 効果音 =====
+let AC = null;
+function beep(kind) {
+  if (!S.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = kind === 'ok' ? [880, 1320] : kind === 'end' ? [660, 880, 1100, 1320] : [220, 180];
+    notes.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * 0.09;
+      o.type = kind === 'ng' ? 'sawtooth' : 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(kind === 'ng' ? 0.05 : 0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g).connect(AC.destination); o.start(t); o.stop(t + 0.2);
+    });
+  } catch (e) {}
+}
+function confetti(n = 24) {
+  const em = ['🎉', '⭐', '✨', '🌟', '🎊'];
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('div'); d.className = 'confetti'; d.textContent = em[i % em.length];
+    d.style.left = Math.random() * 100 + 'vw'; d.style.animationDelay = Math.random() * 0.6 + 's';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 2400);
+  }
+}
+
+// ===== 自作ダイアログ（埋め込み表示でも動くように） =====
+function dialog(msg, okLabel, onOk) {
+  const bg = document.createElement('div'); bg.className = 'dlg-bg';
+  bg.innerHTML = `<div class="dlg"><div style="line-height:1.6;margin-bottom:14px">${msg}</div><div class="row"><button class="btn sub" data-x>キャンセル</button><button class="btn" data-ok>${okLabel}</button></div></div>`;
+  bg.querySelector('[data-x]').onclick = () => bg.remove();
+  bg.querySelector('[data-ok]').onclick = () => { bg.remove(); onOk(); };
+  document.body.appendChild(bg);
+}
+
+// ===== 画面 =====
+const app = document.getElementById('app');
+let view = 'home', sess = null;
+function go(v) { stopMic(); view = v; if (v !== 'quiz') sess = null; render(); window.scrollTo(0, 0); }
+function render() { ({ home: renderHome, quiz: renderQuiz, result: renderResult, missed: renderMissed, settings: renderSettings, gallery: renderGallery })[view](); }
+
+const SET_SIZE = 7;
+UNITS.forEach(u => { u.sets = [u.items.slice(0, SET_SIZE), u.items.slice(SET_SIZE, SET_SIZE * 2)]; });  // 15問目はランダム出題・間違えた問題で出る
+function starsOf(score) { return score == null ? 0 : score >= 7 ? 3 : score >= 6 ? 2 : score >= 4 ? 1 : 0; }
+function bestOf(uid, s) { return S.best[uid + '-' + s]; }
+function isClear(uid) { return bestOf(uid, 1) != null && bestOf(uid, 2) != null; }
+function clearCount() { return UNITS.filter(u => isClear(u.id)).length; }
+function starHtml(n) { return '<span class="stars">' + '★'.repeat(n) + '<span class="off">' + '★'.repeat(3 - n) + '</span></span>'; }
+function everWrong() { return Object.keys(S.q).filter(id => QUESTIONS[id] && S.q[id].ng > 0); }
+
+function renderHome() {
+  const ids = Object.keys(QUESTIONS), done = ids.filter(id => S.q[id] && S.q[id].ok > 0).length;
+  const ew = everWrong(), notYet = ew.filter(id => S.q[id].last !== 1).length;
+  const tot = S.total.ok + S.total.ng, rate = tot ? Math.round(S.total.ok / tot * 100) : 0;
+  const list = UNITS.filter(u => u.grade === S.grade).map(u => {
+    const setIds = u.sets.flat(), got = setIds.filter(id => S.q[id] && S.q[id].ok > 0).length;
+    return `<div class="unit ${isClear(u.id) ? 'clear' : ''}"><div class="no">${isClear(u.id) ? '✓' : u.id}</div>
+      <div class="t">${u.id}. ${esc(u.title)}<small>正解した問題 ${got} / ${setIds.length}</small></div>
+      <div class="sets">${[1, 2].map(s => `<button class="setbtn" onclick="startUnit(${u.id},${s})">その${s}<br>${starHtml(starsOf(bestOf(u.id, s)))}</button>`).join('')}</div></div>`;
+  }).join('');
+  app.innerHTML = `
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><b>${done}</b><span>正解した問題<br>/ ${ids.length}</span></div>
+      <div class="stat"><b>${rate}<small style="font-size:13px">%</small></b><span>正答率<br>（${tot}回）</span></div>
+      <div class="stat"><b>${ew.length}</b><span>一度でも<br>間違えた</span></div>
+      <div class="stat"><b style="color:var(--ng)">${notYet}</b><span>まだ<br>リベンジ前</span></div>
+    </div>
+    ${ew.length ? `<button class="btn sub mt" onclick="go('missed')">一度でも間違えた問題を見る（${ew.length}問）</button>` : ''}
+  </div>
+  ${rewardCard()}
+  <div class="card">
+    <h2>答え方</h2>
+    <div class="seg">
+      <button class="${S.mode === 'voice' ? 'on' : ''}" onclick="setMode('voice')">🎤 話す</button>
+      <button class="${S.mode === 'type' ? 'on' : ''}" onclick="setMode('type')">⌨️ 入力</button>
+      <button class="${S.mode === 'tiles' ? 'on' : ''}" onclick="setMode('tiles')">🧩 並べ替え</button>
+    </div>
+    <div class="muted mt">${{
+      voice: 'マイクボタンを押して英文を声に出して言います。聞き取った英文を自動で判定します。（Chrome・Edge・Safari で使えます）',
+      type: '英文を自分で書きます。大文字・小文字、ピリオド、短縮形（don\'t / do not）、数字の書き方などの違いは気にしなくてOK。',
+      tiles: '単語カードをタップして英文を組み立てます。'
+    }[S.mode]}</div>
+    ${S.mode === 'voice' && !voiceOK() ? `<div class="box mine ng mt"><div class="v" style="font-size:14px">${IN_CLAUDE ? 'この画面では音声入力が使えないため、「入力」モードで出題します。（Claude 上では、Chrome などのブラウザか Claude デスクトップアプリで使えます。読み込みに数秒かかることがあります）' : 'このブラウザは音声入力に対応していません。問題では「入力」モードで表示します。Chrome・Edge・Safari で開くと使えます。'}</div></div>` : ''}
+  </div>
+  <div class="card">
+    <div class="tabs">${[1, 2, 3].map(g => `<button class="${S.grade === g ? 'on' : ''}" onclick="S.grade=${g};save();render()">中${g}</button>`).join('')}</div>
+    ${list}
+    <button class="btn sub mt" onclick="startRandom()">🎲 全単元からランダムに7問</button>
+  </div>`;
+}
+function setMode(m) { S.mode = m; save(); render(); }
+
+function startSession(ids, title, unitId) {
+  if (!ids.length) return;
+  sess = { ids, title, unitId, i: 0, score: 0, combo: 0, maxCombo: 0, missed: [], state: 'ask' };
+  view = 'quiz'; prepQ(); render(); window.scrollTo(0, 0);
+}
+function startUnit(id, s) { const u = UNIT[id]; startSession(shuffle(u.sets[s - 1]), `${u.id}. ${u.title}（その${s}）`, id); sess.setNo = s; }
+function startRandom() { startSession(shuffle(Object.keys(QUESTIONS)).slice(0, SET_SIZE), 'ランダム7問', null); }
+function prepQ() {
+  const q = QUESTIONS[sess.ids[sess.i]];
+  let t = tilesOf(q), sh = shuffle(t);
+  for (let k = 0; k < 5 && t.length > 2 && sh.join(' ') === t.join(' '); k++) sh = shuffle(t);
+  stopMic(); Object.assign(sess, { ai: null, aiLink: false, state: 'ask', input: '', vmsg: '', tries: 0, pool: sh.map((w, k) => ({ w, k })), picked: [], hint: false, ok: null, given: '', overridden: false });
+}
+
+function renderQuiz() {
+  const q = QUESTIONS[sess.ids[sess.i]], u = UNIT[q.unit], n = sess.ids.length;
+  const head = `<div class="bar"><i style="width:${(sess.i + (sess.state === 'ask' ? 0 : 1)) / n * 100}%"></i></div>
+    <div class="qhead"><span>${esc(sess.title)}</span><span>${sess.combo >= 2 ? `<span class="combo pop">🔥 ${sess.combo}連続！</span> ` : ''}${sess.i + 1} / ${n}</span></div>`;
+  const prompt = `<div class="muted">${sess.unitId ? '' : esc(u.title) + '<br>'}次の日本語を英語にしましょう</div><div class="ja">${esc(q.ja)}</div>`;
+  if (sess.state === 'ask') {
+    let body;
+    if (curMode() === 'voice') {
+      body = `<button id="mic" class="mic ${listening ? 'on' : ''}" onclick="toggleMic()">${listening ? (DICT ? '👂 聞いています…<small>話し終わったら、もう一度タップ</small>' : '👂 聞いています…<small>話し終わると自動で判定します</small>') : '🎤 タップして英語で話す<small>スペースキーでも開始できます</small>'}</button>
+        <div id="vmsg" class="muted" style="text-align:center;min-height:20px;margin:6px 0">${esc(sess.vmsg || '')}</div>
+        <input id="ans" class="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="聞き取った英文がここに出ます（手で直してもOK）" value="${esc(sess.input)}">
+        ${sess.hint ? `<div class="hint">使う単語：<div class="chips" style="min-height:0;margin-top:4px">${shuffle(tilesOf(q)).map(w => `<span class="chip">${esc(w)}</span>`).join('')}</div></div>` : ''}
+        <button class="btn sub mt" onclick="submitType()">この英文で判定する</button>
+        <div class="row mt"><button class="btn ghost" onclick="sess.input=document.getElementById('ans').value;sess.hint=true;render()" ${sess.hint ? 'disabled' : ''}>💡 ヒント</button><button class="btn ghost" onclick="giveUp()">🏳️ わからない</button></div>`;
+      app.innerHTML = `<div class="card">${head}${prompt}${body}</div>`;
+      return;
+    }
+    if (curMode() === 'type') {
+      body = `<input id="ans" class="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="英文を入力" value="${esc(sess.input)}">
+        ${sess.hint ? `<div class="hint">使う単語：<div class="chips" style="min-height:0;margin-top:4px">${shuffle(tilesOf(q)).map(w => `<span class="chip">${esc(w)}</span>`).join('')}</div></div>` : ''}
+        <button class="btn mt" onclick="submitType()">判定する</button>
+        <div class="row mt"><button class="btn ghost" onclick="sess.input=document.getElementById('ans').value;sess.hint=true;render()" ${sess.hint ? 'disabled' : ''}>💡 ヒント</button><button class="btn ghost" onclick="giveUp()">🏳️ わからない</button></div>
+        <div class="kbd">Enter で判定</div>`;
+    } else {
+      body = `<div class="answerbox chips">${sess.picked.map((p, k) => `<span class="chip" onclick="unpick(${k})">${esc(p.w)}</span>`).join('') || '<span class="muted" style="padding:10px">下の単語をタップ</span>'}</div>
+        <div class="chips">${sess.pool.map(p => `<span class="chip ${sess.picked.includes(p) ? 'used' : ''}" onclick="pick(${p.k})">${esc(p.w)}</span>`).join('')}</div>
+        <button class="btn mt" onclick="submitTiles()" ${sess.picked.length === sess.pool.length ? '' : 'disabled'}>判定する</button>
+        <div class="row mt"><button class="btn ghost" onclick="sess.picked=[];render()">↺ やり直す</button><button class="btn ghost" onclick="giveUp()">🏳️ わからない</button></div>`;
+    }
+    app.innerHTML = `<div class="card">${head}${prompt}${body}</div>`;
+    const inp = document.getElementById('ans'); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    return;
+  }
+  // 解答後
+  const ok = sess.ok, alts = q.answers.slice(1);
+  const mine = sess.given ? `<div class="box mine ${ok ? '' : 'ng'}"><div class="lb">あなたの答え</div><div class="v">${esc(sess.given)}</div>
+      ${!ok ? `<div class="diff muted" style="margin-top:4px">ちがい：${diffHtml(sess.given, q)}</div><div class="muted" style="font-size:11px">黄色＝足りない語　赤の取り消し線＝いらない語</div>` : ''}</div>` : '';
+  app.innerHTML = `<div class="card">${head}${prompt}
+    <div class="judge ${ok ? 'ok' : 'ng'} pop">${ok ? (sess.overridden ? '⭕ 正解にしました' : ['⭕ 正解！', '⭕ すばらしい！', '⭕ その調子！', '⭕ ばっちり！'][Math.floor(Math.random() * 4)]) : (sess.given ? '❌ おしい！' : '📖 答えを確認しよう')}</div>
+    ${mine}
+    <div class="box right"><div class="lb">正解</div><div class="v">${esc(q.answers[0])}</div></div>
+    ${alts.length ? `<div class="box alt"><div class="lb">別解（これも正解）</div>${alts.map(esc).join('<br>')}</div>` : ''}
+    <div class="box exp"><div class="lb">解説</div>${esc(q.exp)}</div>
+    ${aiHtml(q)}
+    <button id="next" class="btn mt" onclick="nextQ()">${sess.i + 1 < n ? '次の問題へ' : '結果を見る'} →</button>
+    ${!ok && sess.given && curMode() !== 'tiles' ? `<button class="btn ghost mt" onclick="override()">自分の答えも正しいと思う → 正解にする</button>` : ''}
+    <div class="kbd">Enter で次へ</div></div>`;
+  if (!ok) app.querySelector('.card').classList.add('shake');
+}
+function pick(k) { const p = sess.pool.find(x => x.k === k); if (!sess.picked.includes(p)) sess.picked.push(p); render(); }
+function unpick(k) { sess.picked.splice(k, 1); render(); }
+function submitType() { const v = document.getElementById('ans').value; if (!v.trim()) { document.getElementById('ans').focus(); return; } judge(v); }
+function submitTiles() { judge(sess.picked.map(p => p.w).join(' ')); }
+function giveUp() { judge(''); }
+function judge(given) {
+  stopMic();
+  const q = QUESTIONS[sess.ids[sess.i]], ok = given ? (isCorrect(given, q) || (curMode() === 'voice' && isCorrectVoice(given, q))) : false;
+  Object.assign(sess, { state: 'shown', given, ok });
+  const r = rec(q.id);
+  if (ok) { r.ok++; r.last = 1; S.total.ok++; sess.score++; sess.combo++; sess.maxCombo = Math.max(sess.maxCombo, sess.combo); beep('ok'); if (sess.combo > 0 && sess.combo % 5 === 0) confetti(12); }
+  else { r.ng++; r.last = 0; S.total.ng++; sess.combo = 0; sess.missed.push(q.id); beep('ng'); }
+  save(); render();
+}
+function override() {
+  // 自動判定で×になったが正しかった場合：今回の記録を○に直す
+  const q = QUESTIONS[sess.ids[sess.i]], r = rec(q.id);
+  r.ng = Math.max(0, r.ng - 1); r.ok++; r.last = 1; S.total.ng--; S.total.ok++;
+  sess.score++; sess.combo++; sess.maxCombo = Math.max(sess.maxCombo, sess.combo);
+  sess.missed = sess.missed.filter(id => id !== q.id);
+  sess.ok = true; sess.overridden = true; save(); beep('ok'); render();
+}
+function nextQ() {
+  sess.i++;
+  if (sess.i >= sess.ids.length) {
+    if (sess.unitId && sess.setNo) { const k = sess.unitId + '-' + sess.setNo; S.best[k] = Math.max(S.best[k] || 0, sess.score); }
+    save(); view = 'result'; beep('end'); if (sess.score === sess.ids.length) confetti(40); render(); window.scrollTo(0, 0); checkPraise(); return;
+  }
+  prepQ(); render(); window.scrollTo(0, 0);
+}
+document.addEventListener('keydown', e => {
+  if (view !== 'quiz' || !sess || e.isComposing || e.keyCode === 229) return;
+  if (e.key === ' ' && curMode() === 'voice' && sess.state === 'ask' && document.activeElement.id !== 'ans') { e.preventDefault(); toggleMic(); return; }
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (sess.state === 'ask') { if (curMode() !== 'tiles') submitType(); else if (sess.picked.length === sess.pool.length) submitTiles(); }
+  else nextQ();
+});
+
+function renderResult() {
+  const s = sess, n = s.ids.length, pct = s.score / n;
+  const msg = pct === 1 ? 'パーフェクト！完ぺきです 🎉' : pct >= 0.8 ? 'すごい！あと少しで満点！' : pct >= 0.5 ? 'いい感じ！間違えた問題をもう一度やってみよう' : 'ここからが伸びどころ！解説を読んでリベンジしよう';
+  const stars = s.setNo ? `<div class="big-stars">${starHtml(starsOf(s.score))}</div>` : '';
+  const uniqMissed = [...new Set(s.missed)];
+  const nx = !s.setNo ? null : s.setNo === 1 ? [s.unitId, 2] : UNIT[s.unitId + 1] ? [s.unitId + 1, 1] : null;
+  app.innerHTML = `<div class="card">
+    <div class="muted" style="text-align:center">${esc(s.title)}</div>
+    <div class="result-score">${s.score} <span style="font-size:22px;color:var(--sub)">/ ${n}</span></div>
+    ${stars}<div class="result-msg">${msg}</div>
+    <div class="muted" style="text-align:center">最大 ${s.maxCombo} 連続正解</div>
+    ${uniqMissed.length ? `<button class="btn mt" onclick="startSession(shuffle(sess.missedIds), '間違えた問題のリベンジ', null)">❌ 間違えた ${uniqMissed.length} 問だけもう一度</button>` : ''}
+    <div class="row mt">
+      ${s.setNo ? `<button class="btn sub" onclick="startUnit(${s.unitId},${s.setNo})">もう一度</button>` : ''}
+      ${nx ? `<button class="btn sub" onclick="startUnit(${nx[0]},${nx[1]})">${nx[1] === 2 ? 'その2へ' : '次の単元へ'}</button>` : ''}
+    </div>
+    <button class="btn ghost mt" onclick="go('home')">ホームへ戻る</button>
+  </div>
+  ${uniqMissed.length ? `<div class="card"><h2>今回間違えた問題</h2>${uniqMissed.map(missRow).join('')}</div>` : ''}`;
+  s.missedIds = uniqMissed;
+}
+function missRow(id) {
+  const q = QUESTIONS[id], r = S.q[id] || {};
+  return `<div class="miss"><div>${esc(q.ja)}</div><div class="en">${esc(q.answers[0])}</div>
+    <div class="meta">${q.unit}. ${esc(UNIT[q.unit].title)} ・ 間違えた回数 ${r.ng || 0}${r.last === 1 ? '<span class="badge ok">最後は正解</span>' : '<span class="badge ng">リベンジ前</span>'}</div></div>`;
+}
+
+let missFilter = { unit: 'all', onlyNotYet: false };
+function renderMissed() {
+  let ids = everWrong();
+  const units = [...new Set(ids.map(id => QUESTIONS[id].unit))].sort((a, b) => a - b);
+  if (missFilter.unit !== 'all') ids = ids.filter(id => QUESTIONS[id].unit === +missFilter.unit);
+  if (missFilter.onlyNotYet) ids = ids.filter(id => S.q[id].last !== 1);
+  ids.sort((a, b) => QUESTIONS[a].unit - QUESTIONS[b].unit || QUESTIONS[a].n - QUESTIONS[b].n);
+  const notYet = ids.filter(id => S.q[id].last !== 1);
+  window._missIds = ids;
+  app.innerHTML = `<div class="card">
+    <h2>一度でも間違えた問題（${everWrong().length}問）</h2>
+    <div class="muted">一度でも間違えた問題はずっとここに残ります。最後に正解すると「最後は正解」、まだなら「リベンジ前」と表示されます。</div>
+    <div class="row mt" style="align-items:center">
+      <select onchange="missFilter.unit=this.value;render()"><option value="all">すべての単元</option>${units.map(u => `<option value="${u}" ${String(u) === String(missFilter.unit) ? 'selected' : ''}>${u}. ${esc(UNIT[u].title)}</option>`).join('')}</select>
+      <label class="ck" style="flex:0 0 auto"><input type="checkbox" ${missFilter.onlyNotYet ? 'checked' : ''} onchange="missFilter.onlyNotYet=this.checked;render()">リベンジ前だけ</label>
+    </div>
+    ${ids.length ? `<button class="btn mt" onclick="startMissed()">表示中の問題に挑戦（${Math.min(ids.length, SET_SIZE)}問${ids.length > SET_SIZE ? '・リベンジ前を優先' : ''}）</button>` : ''}
+  </div>
+  <div class="card">${ids.length ? ids.map(missRow).join('') : '<div class="muted">ここに表示する問題はありません。</div>'}</div>`;
+}
+function startMissed() {
+  const ids = window._missIds, a = shuffle(ids.filter(id => S.q[id].last !== 1)), b = shuffle(ids.filter(id => S.q[id].last === 1));
+  startSession(a.concat(b).slice(0, SET_SIZE), '一度でも間違えた問題', null);
+}
+
+function renderSettings() {
+  app.innerHTML = `<div class="card"><h2>効果音</h2>
+    <div class="seg"><button class="${S.sound ? 'on' : ''}" onclick="S.sound=true;save();render()">🔊 オン</button><button class="${!S.sound ? 'on' : ''}" onclick="S.sound=false;save();render()">🔇 オフ</button></div></div>
+  <div class="card"><h2>引き継ぎコード</h2>
+    <div class="muted">学習記録はこの端末のブラウザに保存されます。別の端末へ移すときや、念のための控えとして、コードをコピーして保存してください。</div>
+    <button class="btn sub mt" onclick="document.getElementById('code').value=exportCode();document.getElementById('code').select()">コードを表示</button>
+    <textarea id="code" rows="4" class="mt" placeholder="ここにコードを貼り付けて「読み込む」"></textarea>
+    <button class="btn sub mt" onclick="importCode()">コードを読み込む</button></div>
+  <div class="card"><h2>記録のリセット</h2><button class="btn sub" style="color:var(--ng)" onclick="dialog('すべての学習記録を消します。元に戻せません。よろしいですか？','消す',()=>{S.q={};S.best={};S.praised=0;S.total={ok:0,ng:0};save();go('home')})">学習記録をすべて消す</button></div>`;
+}
+function exportCode() { return btoa(unescape(encodeURIComponent(JSON.stringify({ q: S.q, best: S.best, total: S.total, praised: S.praised || 0 })))); }
+function importCode() {
+  try {
+    const d = JSON.parse(decodeURIComponent(escape(atob(document.getElementById('code').value.trim()))));
+    if (!d.q) throw 0;
+    dialog('今の記録をこのコードの内容に置きかえます。よろしいですか？', '読み込む', () => { Object.assign(S, d); save(); go('home'); });
+  } catch (e) { dialog('コードを読み込めませんでした。コピーもれがないか確かめてください。', 'OK', () => {}); }
+}
+
+// ===== ご褒美（5単元クリアごとに褒めてもらえる） =====
+// 単元クリア＝その1・その2を両方とも最後まで解いたこと
+function reachedStep() { const c = clearCount(); return PRAISE.steps.filter(x => c >= x).length; }
+function praiseText(k) { return PRAISE.lines[k - 1].replace(/\{n\}/g, PRAISE.steps[k - 1]); }
+function checkPraise() { const k = reachedStep(); if (k > (S.praised || 0)) { S.praised = k; save(); showPraise(k); } }
+function rewardCard() {
+  const k = reachedStep(), c = clearCount(), N = PRAISE.steps.length;
+  const gal = (S.praised || 0) ? `<button class="btn sub" onclick="go('gallery')">これまでのセリフ集（${S.praised}/${N}）</button>` : '';
+  if (k >= N) return `<div class="card"><h2>🌹 ${PRAISE.name}からのご褒美</h2><p>全単元クリア！すべてのセリフを解放しました。</p>${gal}</div>`;
+  const prev = k ? PRAISE.steps[k - 1] : 0, next = PRAISE.steps[k];
+  return `<div class="card"><h2>🌹 ${PRAISE.name}からのご褒美</h2>
+    <div>クリアした単元が <b>${next}単元</b> になると褒めてもらえます。あと <b>${next - c}単元</b></div>
+    <div class="reward-bar"><div style="width:${(c - prev) / (next - prev) * 100}%"></div></div>
+    <div class="muted">「その1」「その2」を両方解くと、その単元はクリアです。</div>${gal ? '<div class="mt">' + gal + '</div>' : ''}</div>`;
+}
+function showPraise(k) {
+  document.querySelector('.praise-overlay')?.remove();
+  const ov = document.createElement('div'); ov.className = 'praise-overlay';
+  const petals = Array.from({ length: 8 + k * 3 }, () =>
+    `<span class="petal" style="left:${Math.random() * 100}%;animation-duration:${3 + Math.random() * 4}s;animation-delay:${-Math.random() * 6}s">${Math.random() < .6 ? '🌹' : '✨'}</span>`).join('');
+  const last = k >= PRAISE.steps.length;
+  ov.innerHTML = `${petals}
+    <div class="praise-title">✨ ${last ? '全単元クリア' : PRAISE.steps[k - 1] + '単元クリア'} ✨</div>
+    ${praiseSVG(k % 2 === 0)}
+    <div class="praise-name">${PRAISE.name}</div>
+    <div class="praise-bubble" id="praiseText"></div>
+    <button class="btn praise-close" onclick="this.parentElement.remove()">${last ? 'ありがとう、レイ……！' : 'ありがとう……！'}</button>`;
+  document.body.appendChild(ov);
+  const text = praiseText(k), el = document.getElementById('praiseText');
+  let i = 0;
+  const tick = () => { if (!el.isConnected) return; el.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(tick, 55); };
+  tick();
+}
+function renderGallery() {
+  const k = S.praised || 0, N = PRAISE.steps.length;
+  app.innerHTML = `<div class="card"><h2>🌹 ${PRAISE.name} セリフ集（${k}/${N}）</h2>
+    <div class="muted">タップすると、もう一度褒めてもらえます。</div>
+    ${PRAISE.steps.map((st, j) => j < k
+      ? `<div class="gallery-item" onclick="showPraise(${j + 1})"><b>${st}単元</b>　${esc(praiseText(j + 1))}</div>`
+      : `<div class="gallery-item" style="color:var(--sub);cursor:default"><b>${st}単元</b>　？？？</div>`).join('')}</div>`;
+}
+
+render();
+</script>
+</body>
+</html>

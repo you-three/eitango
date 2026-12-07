@@ -1027,8 +1027,55 @@ function renderHome() {
   <div class="card">
     <div class="tabs">${[1, 2, 3].map(g => `<button class="${S.grade === g ? 'on' : ''}" onclick="S.grade=${g};save();render()">中${g}</button>`).join('')}</div>
     ${list}
+    ${gradeCard(S.grade)}
     <button class="btn sub mt" onclick="startRandom()">🎲 全単元からランダムに7問</button>
   </div>`;
+}
+// ===== 学年ごとの弱点分析（その学年の全単元をクリアするとボタンが出る） =====
+function gradeUnits(g) { return UNITS.filter(u => u.grade === g); }
+function gradeClear(g) { return gradeUnits(g).every(u => isClear(u.id)); }
+function gradeMistakes(g) {
+  const ids = everWrong().filter(id => UNIT[QUESTIONS[id].unit].grade === g);
+  // リベンジ前を先に、間違えた回数の多い順
+  return ids.sort((a, b) => ((S.q[a].last === 1) - (S.q[b].last === 1)) || (S.q[b].ng - S.q[a].ng));
+}
+function analysisPrompt(g, ids) {
+  const units = gradeUnits(g).map(u => {
+    const its = u.sets.flat(), ng = its.filter(id => S.q[id] && S.q[id].ng > 0).length;
+    const ok = its.reduce((s, id) => s + ((S.q[id] || {}).ok || 0), 0), bad = its.reduce((s, id) => s + ((S.q[id] || {}).ng || 0), 0);
+    return ng ? `- ${u.title}：間違えた問題 ${ng}問（正答率 ${Math.round(ok / Math.max(1, ok + bad) * 100)}%）` : null;
+  }).filter(Boolean);
+  const list = ids.map((id, i) => {
+    const q = QUESTIONS[id], r = S.q[id];
+    return `${i + 1}. 【${UNIT[q.unit].title}】${q.ja}\n   模範解答：${q.answers[0]}\n   私の答え：${r.lw || '（記録なし、またはわからなかった）'}\n   状態：${r.last === 1 ? '今は正解できた' : 'まだ正解できていない'}（間違い${r.ng}回）`;
+  }).join('\n');
+  return `私は中学生です。英作文（和文英訳）の練習アプリで、中学${g}年の文法の単元をすべて終えました。私の間違いを分析して、復習の手助けをしてください。
+
+【単元ごとの成績（間違いがあった単元だけ）】
+${units.join('\n')}
+
+【間違えた問題（${ids.length}問）】
+${list}
+
+中学生にわかるやさしい日本語で、次の順に答えてください。
+1. 私の弱点（苦手な文法）を3つまで。どの問題からそう言えるかも
+2. 間違えた原因（例：三単現の s を忘れる、語順、前置詞など）と、おぼえ方のコツ
+3. 次に復習するとよい単元の順番
+4. 弱点に合わせた練習問題を5問（日本語→英語）。問題を先に全部出して、解答と短い解説は最後にまとめてください`;
+}
+function gradeCard(g) {
+  const us = gradeUnits(g), done = us.filter(u => isClear(u.id)).length;
+  if (!gradeClear(g)) return `<div class="muted mt">🎓 中${g}の全${us.length}単元をクリアすると「Claudeに弱点を分析してもらう」ボタンが出ます（あと${us.length - done}単元）</div>`;
+  const all = gradeMistakes(g);
+  if (!all.length) return `<div class="box right mt"><b>🎓 中${g} 全単元クリア！</b> 一度も間違えずにクリアしました。すごい！</div>`;
+  // URL が長くなりすぎないように、Claude を開くリンクに入れる問題数を減らす（コピーする依頼文には最大40問）
+  const full = all.slice(0, 40);
+  let n = full.length, url;
+  while (true) { url = 'https://claude.ai/new?q=' + encodeURIComponent(analysisPrompt(g, full.slice(0, n))); if (url.length <= 7000 || n <= 3) break; n--; }
+  window._ana = window._ana || {}; window._ana[g] = analysisPrompt(g, full);
+  return `<div class="box right mt"><b>🎓 中${g} 全単元クリア！</b> 間違えたことのある問題 ${all.length}問をまとめて、Claude に弱点を分析してもらおう。
+    <a class="btn mt" style="text-align:center;text-decoration:none;display:block" href="${esc(url)}" target="_blank" rel="noopener" onclick="copyText(window._ana[${g}]);document.getElementById('anote${g}').style.display='block'">🔍 Claudeに弱点を分析してもらう</a>
+    <div id="anote${g}" class="muted mt" style="display:none">Claude が開きます（無料アカウントでOK）。${full.length > n ? `入力欄に入るのは間違えた問題のうち ${n}問ぶんです。全${full.length}問ぶんの依頼文をコピーしてあるので、入力欄の文を消して長押し（または Ctrl+V）で貼り付けて送ると、もっとくわしく分析してもらえます。` : '入力欄が空のときは、依頼文をコピーしてあるので、長押し（または Ctrl+V）で貼り付けて送信してね。'}</div></div>`;
 }
 function setMode(m) { S.mode = m; save(); render(); }
 
@@ -1106,7 +1153,7 @@ function judge(given) {
   Object.assign(sess, { state: 'shown', given, ok });
   const r = rec(q.id);
   if (ok) { r.ok++; r.last = 1; S.total.ok++; sess.score++; sess.combo++; sess.maxCombo = Math.max(sess.maxCombo, sess.combo); beep('ok'); if (sess.combo > 0 && sess.combo % 5 === 0) confetti(12); }
-  else { r.ng++; r.last = 0; S.total.ng++; sess.combo = 0; sess.missed.push(q.id); beep('ng'); }
+  else { r.ng++; r.last = 0; if (given) r.lw = given.trim().slice(0, 150); S.total.ng++; sess.combo = 0; sess.missed.push(q.id); beep('ng'); }
   save(); render();
 }
 function override() {
